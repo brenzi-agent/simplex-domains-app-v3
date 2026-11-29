@@ -27,6 +27,7 @@ type Props = {
   abilities: ReturnType<typeof useAbilities>['data']
 }
 
+const SHOW_TOKEN = false
 const SHOW_PRIMARY_NAME = false
 
 const MoreTab = ({ name, nameDetails, abilities }: Props) => {
@@ -34,7 +35,7 @@ const MoreTab = ({ name, nameDetails, abilities }: Props) => {
 
   return (
     <MoreContainer>
-      <Token isWrapped={isWrapped} name={name} />
+      {SHOW_TOKEN && <Token isWrapped={isWrapped} name={name} />}
       {SHOW_PRIMARY_NAME && ['mainnet', 'sepolia'].includes(getNetworkFromUrl() || '') && (
         <PrimaryName name={name} />
       )}
