@@ -4,7 +4,7 @@ import { readContract } from 'viem/actions'
 
 import { getOwner, GetOwnerParameters, GetOwnerReturnType } from '@ensdomains/ensjs/public'
 
-import { getSnrcAddresses } from '@app/constants/chains'
+import { getSnrcAddresses, SupportedChain } from '@app/constants/chains'
 import { useQueryOptions } from '@app/hooks/useQueryOptions'
 import { ConfigWithEns, CreateQueryKey, PartialBy, QueryConfig } from '@app/types'
 import { emptyAddress } from '@app/utils/constants'
@@ -81,6 +81,16 @@ export const getOwnerQueryFn =
     if (!holder) throw new Error('registry owner is required')
     return isAddressEqual(result.owner, holder.owner) ? result : null
   }
+
+export const hasNoOwner = async (
+  config: ConfigWithEns,
+  name: string,
+  chainId: SupportedChain['id'],
+) => {
+  const queryKey: UseOwnerQueryKey = [{ name }, chainId, undefined, undefined, 'getOwner']
+  const context = { queryKey } as QueryFunctionContext<UseOwnerQueryKey>
+  return !(await getOwnerQueryFn(config)(context))
+}
 
 export const useOwner = <
   TContract extends OwnerContract | undefined = undefined,

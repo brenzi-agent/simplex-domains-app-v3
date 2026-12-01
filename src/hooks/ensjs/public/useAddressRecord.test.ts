@@ -5,16 +5,15 @@ import { getAddressRecord } from '@ensdomains/ensjs/public'
 import { ConfigWithEns } from '@app/types'
 
 import { getAddressRecordQueryFn } from './useAddressRecord'
-import { getOwnerQueryFn } from './useOwner'
+import { hasNoOwner } from './useOwner'
 
 vi.mock('@ensdomains/ensjs/public')
 vi.mock('./useOwner')
 
-const ADDRESS = '0x2222222222222222222222222222222222222222'
-const RECORD = { id: 60, name: 'eth', value: ADDRESS }
+const RECORD = { id: 60, name: 'eth', value: '0x2222222222222222222222222222222222222222' }
 
 const mockGetAddressRecord = vi.mocked(getAddressRecord)
-const readOwner = vi.fn()
+const mockHasNoOwner = vi.mocked(hasNoOwner)
 const config = { getClient: () => ({}) } as unknown as ConfigWithEns
 
 const recordOf = (name: string) =>
@@ -25,28 +24,23 @@ const recordOf = (name: string) =>
 describe('getAddressRecordQueryFn', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    vi.mocked(getOwnerQueryFn).mockReturnValue(readOwner)
     mockGetAddressRecord.mockResolvedValue(RECORD)
   })
 
   it('returns the address record of a subname that is held', async () => {
-    readOwner.mockResolvedValue({ owner: ADDRESS, ownershipLevel: 'registry' })
+    mockHasNoOwner.mockResolvedValue(false)
     expect(await recordOf('shop.alice.testing')).toEqual(RECORD)
-    expect(readOwner).toHaveBeenCalledWith(
-      expect.objectContaining({
-        queryKey: [{ name: 'shop.alice.testing' }, 1337, undefined, undefined, 'getOwner'],
-      }),
-    )
+    expect(mockHasNoOwner).toHaveBeenCalledWith(config, 'shop.alice.testing', 1337)
   })
 
   it('returns no address record of a subname that is not held', async () => {
-    readOwner.mockResolvedValue(null)
+    mockHasNoOwner.mockResolvedValue(true)
     expect(await recordOf('shop.alice.testing')).toBeNull()
     expect(mockGetAddressRecord).not.toHaveBeenCalled()
   })
 
   it('rethrows a failed read of the owner', async () => {
-    readOwner.mockRejectedValue(new Error('rpc'))
+    mockHasNoOwner.mockRejectedValue(new Error('rpc'))
     await expect(recordOf('shop.alice.testing')).rejects.toThrow('rpc')
   })
 
@@ -54,7 +48,7 @@ describe('getAddressRecordQueryFn', () => {
     'returns the address record of %s without reading its owner',
     async (name) => {
       expect(await recordOf(name)).toEqual(RECORD)
-      expect(readOwner).not.toHaveBeenCalled()
+      expect(mockHasNoOwner).not.toHaveBeenCalled()
     },
   )
 })

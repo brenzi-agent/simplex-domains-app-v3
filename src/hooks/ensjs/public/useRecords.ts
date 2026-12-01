@@ -27,6 +27,9 @@ import {
 } from '@app/utils/query/match/queryKeyToInternalParams'
 import { useQuery } from '@app/utils/query/useQuery'
 import { addTestnetRecords } from '@app/utils/records'
+import { isEthLikeSubname } from '@app/utils/utils'
+
+import { hasNoOwner } from './useOwner'
 
 type UseRecordsParameters<
   TTexts extends readonly string[] | undefined = undefined,
@@ -87,13 +90,17 @@ export const getRecordsQueryFn =
   > => {
     if (!name) throw new Error('name is required')
 
+    const isUnheld = isEthLikeSubname(name) && (await hasNoOwner(config, name, chainId))
     const client = config.getClient({ chainId })
     const res = await getRecords(client, {
       name,
       ...params,
     })
     if (!res) return null
-    return res as GetRecordsReturnType<TTexts, TCoins, TContentHash, TAbi>
+    const records: unknown = isUnheld
+      ? { ...(res as object), texts: [], coins: [], contentHash: null, abi: null }
+      : res
+    return records as GetRecordsReturnType<TTexts, TCoins, TContentHash, TAbi>
   }
 
 export const matchGetRecordsQueryKeyWithInternalParams =

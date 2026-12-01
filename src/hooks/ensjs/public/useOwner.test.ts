@@ -6,7 +6,7 @@ import { getOwner } from '@ensdomains/ensjs/public'
 
 import { ConfigWithEns } from '@app/types'
 
-import { getOwnerQueryFn } from './useOwner'
+import { getOwnerQueryFn, hasNoOwner } from './useOwner'
 
 vi.mock('viem/actions')
 vi.mock('@ensdomains/ensjs/public')
@@ -106,5 +106,24 @@ describe('getOwnerQueryFn', () => {
     expect(await ownerOf('shop.alice.testing')).toBeNull()
     expect(await ownerOf('shop.alice.eth')).toEqual(registryOwner(PREVIOUS_HOLDER))
     expect(mockReadContract).not.toHaveBeenCalled()
+  })
+})
+
+describe('hasNoOwner', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
+  it.each([
+    { owner: HOLDER, unowned: false },
+    { owner: PREVIOUS_HOLDER, unowned: true },
+  ])('is $unowned for a subname with the registry owner $owner', async ({ owner, unowned }) => {
+    registryOwners({ 'shop.alice.testing': owner, 'alice.testing': HOLDER })
+    expect(await hasNoOwner(config, 'shop.alice.testing', 1337)).toBe(unowned)
+  })
+
+  it('rethrows a failed read of the owner', async () => {
+    mockGetOwner.mockRejectedValue(new Error('rpc'))
+    await expect(hasNoOwner(config, 'shop.alice.testing', 1337)).rejects.toThrow('rpc')
   })
 })

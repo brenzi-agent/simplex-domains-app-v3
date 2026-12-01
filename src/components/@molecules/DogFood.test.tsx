@@ -52,4 +52,13 @@ describe('DogFood', () => {
       expect(await addressOf('resolver.alice.testing', state)).toBe('')
     },
   )
+
+  it.each([
+    { input: 'Shop.Alice.testing', name: 'shop.alice.testing', enabled: true },
+    { input: 'sho­p.alice.testing', name: 'shop.alice.testing', enabled: true },
+    { input: 'shop.alice.testing.', name: '', enabled: false },
+  ])('asks for the address of the normalised name of $input', async ({ input, ...params }) => {
+    await addressOf(input, {})
+    expect(mockUseAddressRecord).toHaveBeenLastCalledWith(params)
+  })
 })

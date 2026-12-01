@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAddressRecord } from '@ensdomains/ensjs/public'
 
-import { getOwnerQueryFn } from '@app/hooks/ensjs/public/useOwner'
+import { hasNoOwner } from '@app/hooks/ensjs/public/useOwner'
 
 import { useSimpleSearch } from './useSimpleSearch'
 
@@ -17,7 +17,7 @@ const NAME = 'shop.alice.testing'
 const FOUND = [{ name: NAME, address: ADDRESS }]
 
 const mockGetAddressRecord = vi.mocked(getAddressRecord)
-const readOwner = vi.fn()
+const mockHasNoOwner = vi.mocked(hasNoOwner)
 
 const search = () => {
   const { result } = renderHook(() => useSimpleSearch())
@@ -31,35 +31,28 @@ const search = () => {
 describe('useSimpleSearch', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    vi.mocked(getOwnerQueryFn).mockReturnValue(readOwner)
+    mockHasNoOwner.mockResolvedValue(false)
     mockGetAddressRecord.mockResolvedValue({ id: 60, name: 'eth', value: ADDRESS })
   })
 
   it('finds the address of a subname that is held', async () => {
-    readOwner.mockResolvedValue({ owner: ADDRESS, ownershipLevel: 'registry' })
     expect(await search()(NAME)).toEqual(FOUND)
   })
 
   it('finds no address of a subname that is not held', async () => {
-    readOwner.mockResolvedValue(null)
+    mockHasNoOwner.mockResolvedValue(true)
     expect(await search()(NAME)).toEqual([])
   })
 
   it('finds no address of a subname whose owner could not be read', async () => {
-    readOwner.mockRejectedValue(new Error('rpc'))
+    mockHasNoOwner.mockRejectedValue(new Error('rpc'))
     expect(await search()(NAME)).toEqual([])
   })
 
   it('reads the owner of a subname again when it is searched again', async () => {
     const resultsOf = search()
-    readOwner.mockResolvedValue({ owner: ADDRESS, ownershipLevel: 'registry' })
     expect(await resultsOf(NAME)).toEqual(FOUND)
-    readOwner.mockResolvedValue(null)
+    mockHasNoOwner.mockResolvedValue(true)
     await waitFor(async () => expect(await resultsOf(NAME)).toEqual([]))
-  })
-
-  it('finds the address of other names without reading their owner', async () => {
-    expect(await search()('alice.testing')).toEqual([{ name: 'alice.testing', address: ADDRESS }])
-    expect(readOwner).not.toHaveBeenCalled()
   })
 })
