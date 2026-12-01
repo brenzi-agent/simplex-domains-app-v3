@@ -141,9 +141,11 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
   const { address } = useAccount()
   // SNRC: subnames are created via the SubnameRegistrar, which needs a one-time
   // registry-wide operator approval from the parent owner.
-  const { approved: subnameRegistrarApproved, subnameRegistrar } = useSubnameRegistrarApproval({
-    address,
-  })
+  const {
+    approved: subnameRegistrarApproved,
+    subnameRegistrar,
+    ready,
+  } = useSubnameRegistrarApproval({ address })
 
   const { data: registryOwner, isLoading: isRegistryOwnerLoading } = useOwner<'registry'>({
     name,
@@ -151,7 +153,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     enabled: valid,
   })
   const isStale =
-    !!subnameRegistrar && registryOwner?.owner?.toLowerCase() === subnameRegistrar.toLowerCase()
+    ready && registryOwner?.owner?.toLowerCase() === subnameRegistrar?.toLowerCase()
 
   const defaultResolverAddress = useContractAddress({ contract: 'ensPublicResolver' })
 
@@ -181,7 +183,9 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
       ...(!subnameRegistrarApproved
         ? [createTransactionItem('approveSubnameRegistrar', { parent })]
         : []),
-      ...(isStale ? [createTransactionItem('deleteSubname', { name, contract: 'registry' })] : []),
+      ...(isStale
+        ? [createTransactionItem('deleteSubname', { name, contract: 'registry', method: 'purge' })]
+        : []),
       createTransactionItem('createSubname', {
         label: debouncedLabel,
         parent,

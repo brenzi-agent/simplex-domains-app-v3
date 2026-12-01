@@ -6,22 +6,29 @@ import { useChainId, useConfig } from 'wagmi'
 import { getAddressRecord, getName } from '@ensdomains/ensjs/public'
 import { normalise } from '@ensdomains/ensjs/utils'
 
+import { getOwnerQueryFn, UseOwnerQueryKey } from '@app/hooks/ensjs/public/useOwner'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { ClientWithEns } from '@app/types'
+import { checkSubname, isEthLikeTld } from '@app/utils/utils'
 
 type Result = { name?: string; address: Address }
 type Options = { cache?: boolean }
 
 type QueryByNameParams = {
   name: string
+  readOwner: (name: string) => Promise<unknown>
 }
 
 const queryByName = async (
   client: ClientWithEns,
-  { name }: QueryByNameParams,
+  { name, readOwner }: QueryByNameParams,
 ): Promise<Result | null> => {
   try {
     const normalisedName = normalise(name)
+    if (checkSubname(normalisedName) && isEthLikeTld(normalisedName)) {
+      const owner = await readOwner(normalisedName)
+      if (!owner) return null
+    }
     const record = await getAddressRecord(client, { name: normalisedName })
     const address = record?.value as Address
     if (!address) throw new Error('No address found')
@@ -73,6 +80,11 @@ export const useSimpleSearch = (options: Options = {}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const readOwner = (name: string) => {
+    const queryKey: UseOwnerQueryKey = [{ name }, chainId, undefined, 'simpleSearch', 'getOwner']
+    return queryClient.fetchQuery({ queryKey, queryFn: getOwnerQueryFn(config), staleTime: 0 })
+  }
+
   const { mutate, isPending, ...rest } = useMutation({
     mutationFn: async (query: string) => {
       if (query.length < 3) throw new Error('Query too short')
@@ -82,7 +94,7 @@ export const useSimpleSearch = (options: Options = {}) => {
       }
       const client = config.getClient({ chainId })
       const results = await Promise.allSettled([
-        queryByName(client, { name: query }),
+        queryByName(client, { name: query, readOwner }),
         ...(isAddress(query) ? [queryByAddress(client, { address: query })] : []),
       ])
       const filteredData = results

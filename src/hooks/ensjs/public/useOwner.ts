@@ -11,7 +11,7 @@ import { emptyAddress } from '@app/utils/constants'
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { useQuery } from '@app/utils/query/useQuery'
-import { isEthLikeTld } from '@app/utils/utils'
+import { checkSubname, isEthLikeTld } from '@app/utils/utils'
 
 const subnameRegistrarOwnerOfAbi = [
   {
@@ -55,11 +55,10 @@ export const getOwnerQueryFn =
     // holder as `owner` so the UI recognises them as the subname's manager (Edit
     // profile etc.). 2LDs are owned directly and never hit this branch.
     const subnameRegistrar = getSnrcAddresses(chainId)?.SubnameRegistrar as Address | undefined
-    const labels = name.split('.')
     if (
       !result?.owner ||
       params.contract ||
-      labels.length < 3 ||
+      !checkSubname(name) ||
       !isEthLikeTld(name) ||
       !subnameRegistrar ||
       subnameRegistrar === emptyAddress
@@ -77,7 +76,7 @@ export const getOwnerQueryFn =
     }
 
     const holder = await getOwner(client, {
-      name: labels.slice(-2).join('.'),
+      name: name.split('.').slice(-2).join('.'),
       contract: 'registry',
     })
     return result.owner === holder?.owner ? result : null

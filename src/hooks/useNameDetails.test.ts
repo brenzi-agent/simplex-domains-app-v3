@@ -2,6 +2,8 @@ import { mockFunction, renderHook } from '@app/test-utils'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { RegistrationStatus } from '@app/utils/registrationStatus'
+
 import { useDnsOwner } from './ensjs/dns/useDnsOwner'
 import { useBasicName } from './useBasicName'
 import { useNameDetails } from './useNameDetails'
@@ -55,29 +57,31 @@ describe('useNameDetails', () => {
       address: '0x1',
       resolverAddress: '0x2',
     }
-    const recordsOf = (basicName: object) => {
-      mockUseBasicName.mockReturnValue({ isValid: true, ...basicName })
+    const recordsOf = (name: string, registrationStatus?: RegistrationStatus) => {
+      mockUseBasicName.mockReturnValue({ isValid: true, normalisedName: name, registrationStatus })
       mockUseProfile.mockReturnValue({ data: records, isLoading: false })
-      return renderHook(() => useNameDetails({ name: 'shop.alice.testing' })).result.current.profile
+      return renderHook(() => useNameDetails({ name })).result.current.profile
     }
 
-    it('should return no records of a subname that is not owned', () => {
-      expect(recordsOf({ registrationStatus: 'notOwned', isETH: true, is2LD: false })).toEqual({
-        texts: [],
-        coins: [],
-        contentHash: null,
-        abi: null,
-        address: undefined,
-        resolverAddress: '0x2',
-      })
-    })
+    it.each(['notOwned', 'invalid', undefined] as const)(
+      'should return no records of a subname with the status %s',
+      (status) => {
+        expect(recordsOf('shop.alice.testing', status)).toEqual({
+          texts: [],
+          coins: [],
+          contentHash: null,
+          abi: null,
+          address: undefined,
+          resolverAddress: '0x2',
+        })
+      },
+    )
 
     it('should return the records of other names', () => {
-      expect(recordsOf({ registrationStatus: 'owned', isETH: true, is2LD: false })).toBe(records)
-      expect(recordsOf({ registrationStatus: 'notOwned', isETH: true, is2LD: true })).toBe(records)
-      expect(recordsOf({ registrationStatus: 'notOwned', isETH: false, is2LD: false })).toBe(
-        records,
-      )
+      expect(recordsOf('shop.alice.testing', 'owned')).toBe(records)
+      expect(recordsOf('alice.testing', 'registered')).toBe(records)
+      expect(recordsOf('alice.testing', 'notOwned')).toBe(records)
+      expect(recordsOf('shop.alice.eth', 'notOwned')).toBe(records)
     })
   })
 })

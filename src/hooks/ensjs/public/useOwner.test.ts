@@ -24,8 +24,13 @@ const mockReadContract = vi.mocked(readContract)
 const config = { getClient: () => ({}) } as unknown as ConfigWithEns
 
 const registryOwners = (owners: Record<string, Address>) =>
-  mockGetOwner.mockImplementation((async (_: unknown, { name }: { name: string }) =>
-    owners[name] ? { owner: owners[name], ownershipLevel: 'registry' } : null) as never)
+  mockGetOwner.mockImplementation((async (
+    _: unknown,
+    { name, contract }: { name: string; contract?: 'registry' },
+  ) =>
+    owners[name] || contract
+      ? { owner: owners[name] ?? zeroAddress, ownershipLevel: 'registry' }
+      : null) as never)
 
 const ownerOf = (name: string, contract?: 'registry') =>
   getOwnerQueryFn(config)({

@@ -1,5 +1,5 @@
 import type { TFunction } from 'react-i18next'
-import { Address, encodeFunctionData, namehash } from 'viem'
+import { Address, encodeFunctionData, labelhash, namehash, parseAbi } from 'viem'
 
 import { getSnrcAddresses } from '@app/constants/chains'
 import type { Transaction, TransactionDisplayItem, TransactionFunctionParameters } from '@app/types'
@@ -7,7 +7,7 @@ import type { Transaction, TransactionDisplayItem, TransactionFunctionParameters
 type Data = {
   name: string
   contract: 'nameWrapper' | 'registry'
-  method?: 'setSubnodeOwner' | 'setRecord'
+  method?: 'setSubnodeOwner' | 'setRecord' | 'purge'
 }
 
 const displayItems = (
@@ -32,7 +32,7 @@ const displayItems = (
 
 // SNRC: subnames are owned by the SubnameRegistrar (soulbound to the 2LD NFT),
 // so deletion goes through it (gated on the 2LD holder), not a raw registry
-// write. The `contract`/`method` fields in Data are legacy and ignored.
+// write. The `contract` field and the upstream methods in Data are legacy and ignored.
 const deleteSubnameSnippet = [
   {
     inputs: [
@@ -46,6 +46,8 @@ const deleteSubnameSnippet = [
   },
 ] as const
 
+const purgeSnippet = parseAbi(['function purge(bytes32 parentNode, bytes32[] labelhashes)'])
+
 const transaction = async ({ client, data }: TransactionFunctionParameters<Data>) => {
   const subnameRegistrar = getSnrcAddresses(client.chain.id).SubnameRegistrar as Address
   const labels = data.name.split('.')
@@ -53,11 +55,17 @@ const transaction = async ({ client, data }: TransactionFunctionParameters<Data>
   const parent = labels.slice(1).join('.')
   return {
     to: subnameRegistrar,
-    data: encodeFunctionData({
-      abi: deleteSubnameSnippet,
-      functionName: 'deleteSubname',
-      args: [namehash(parent), label],
-    }),
+    data:
+      data.method === 'purge'
+        ? encodeFunctionData({
+            abi: purgeSnippet,
+            args: [namehash(parent), [labelhash(label)]],
+          })
+        : encodeFunctionData({
+            abi: deleteSubnameSnippet,
+            functionName: 'deleteSubname',
+            args: [namehash(parent), label],
+          }),
   }
 }
 

@@ -2,6 +2,7 @@ import { keccak256, parseAbi, toBytes } from 'viem'
 import { useChainId, useReadContract, useReadContracts } from 'wagmi'
 
 import { getNamePolicyAddress } from '@app/constants/chains'
+import { checkSubname } from '@app/utils/utils'
 
 const reservedAbi = parseAbi([
   'function reservedNames(bytes32) view returns (uint8)',
@@ -15,7 +16,7 @@ export const useReservedStatus = ({ name }: { name?: string }) => {
   const chainId = useChainId()
   const namePolicyAddress = getNamePolicyAddress(chainId)
   const label = name ? name.split('.')[0] : ''
-  const enabled = !!namePolicyAddress && !!label
+  const enabled = !!namePolicyAddress && !!name && !!label && !checkSubname(name)
 
   const { data, isLoading } = useReadContract({
     address: enabled ? namePolicyAddress : undefined,

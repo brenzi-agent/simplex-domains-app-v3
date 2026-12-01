@@ -25,7 +25,11 @@ export const useValidateSubnameLabel = ({
   const validation = useValidate({ input: label, enabled: validationEnabled })
 
   const ownerEnabled = validationEnabled && validation.isValid && validation.labelCount === 1
-  const { data: ownership, isLoading: isOwnerLoading } = useOwner({
+  const {
+    data: ownership,
+    isLoading: isOwnerLoading,
+    isError: isOwnerError,
+  } = useOwner({
     name: `${validation.name}.${name}`,
     enabled: ownerEnabled,
   })
@@ -61,6 +65,7 @@ export const useValidateSubnameLabel = ({
     }
     if (validation.labelCount > 1 || !validation.isValid)
       return { valid: false, error: 'invalidCharacters' }
+    if (isOwnerError) return { valid: false, error: undefined }
     if (
       !ownership?.owner ||
       (ownership.owner && ownership.owner === emptyAddress) ||
@@ -76,6 +81,7 @@ export const useValidateSubnameLabel = ({
     validation.labelCount,
     validation.isValid,
     ownership?.owner,
+    isOwnerError,
     pccExpired,
     wrapperData?.expiry?.date,
   ])
