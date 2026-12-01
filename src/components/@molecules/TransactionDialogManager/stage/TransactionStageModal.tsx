@@ -523,6 +523,7 @@ export const TransactionStageModal = ({
   const isParaConnected = hasParaConnection(connections)
 
   const ActionButton = useMemo(() => {
+    const requestOutdated = !!requestError || isTransactionRequestCachedData
     const handleCompleteTransaction = () => {
       dispatch({ name: 'incrementTransaction' })
     }
@@ -557,8 +558,7 @@ export const TransactionStageModal = ({
             !canEnableTransactionRequest ||
             requestLoading ||
             !request ||
-            !!requestError ||
-            isTransactionRequestCachedData
+            (transaction.name === 'commitName' && requestOutdated)
           }
           colorStyle="redSecondary"
           data-testid="transaction-modal-failed-button"
@@ -599,8 +599,7 @@ export const TransactionStageModal = ({
           !canEnableTransactionRequest ||
           requestLoading ||
           !request ||
-          !!requestError ||
-          isTransactionRequestCachedData
+          requestOutdated
         }
         loading={requestLoading}
         onClick={() => handleSendTransaction(request!, actionName, sendTransaction)}
@@ -622,6 +621,7 @@ export const TransactionStageModal = ({
     stage,
     stepCount,
     t,
+    transaction.name,
     transactionLoading,
     request,
     isTransactionRequestCachedData,

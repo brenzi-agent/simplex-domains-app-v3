@@ -890,7 +890,7 @@ const Pricing = ({
             </div>
           </Helper>
         ) : nameCheck.status === 'error' ? (
-          <Helper alert="error" alignment="horizontal" data-testid="name-check-failed">
+          <Helper alert="error" data-testid="name-check-failed">
             <Typography>{t('steps.pricing.checkFailed')}</Typography>
             <Button size="small" colorStyle="accentSecondary" onClick={() => nameCheck.retry()}>
               {t('action.tryAgain', { ns: 'common' })}

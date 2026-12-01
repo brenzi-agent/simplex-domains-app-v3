@@ -40,19 +40,23 @@ const isNameUnavailableQueryFn = ({
   queryKey: [{ name }],
 }: QueryFunctionContext<NameCheckQueryKey>) => isNameUnavailable(name)
 
-export type NameCheckStatus = 'loading' | 'error' | 'unavailable' | 'available'
+type NameCheckStatus = 'unasked' | 'loading' | 'error' | 'unavailable' | 'available'
 
 const getNameCheckStatus = ({
+  enabled,
   data,
   isFetching,
   isError,
 }: {
+  enabled: boolean
   data?: boolean
   isFetching: boolean
   isError: boolean
 }): NameCheckStatus => {
+  if (!enabled) return 'unasked'
   if (isFetching) return 'loading'
   if (isError) return 'error'
+  if (data === undefined) return 'loading'
   return data ? 'unavailable' : 'available'
 }
 
@@ -73,7 +77,7 @@ export const useNameCheck = ({ name, enabled }: { name: string; enabled: boolean
     }),
   )
   return {
-    status: getNameCheckStatus(check),
+    status: getNameCheckStatus({ enabled, ...check }),
     retry: () => {
       check.refetch()
     },

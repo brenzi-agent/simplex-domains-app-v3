@@ -29,6 +29,9 @@ vi.mock('@app/hooks/useNameCheck')
 vi.mock('@app/hooks/useNameTerms')
 vi.mock('@app/hooks/useNftGateStatus')
 vi.mock('@app/hooks/useReservedStatus')
+vi.mock('@app/components/@molecules/ConnectButton/ConnectButton', () => ({
+  ConnectButton: () => <div data-testid="connect-button" />,
+}))
 vi.mock('@app/components/SimplexInfoPanel', () => ({
   SimplexInfoPanel: ({ nftGated }: { nftGated: boolean }) => (
     <div data-testid="simplex-info-panel">{nftGated ? 'nft gated' : 'nft not gated'}</div>
@@ -360,8 +363,10 @@ describe('Pricing', () => {
 
   it('should not check the name without a wallet', () => {
     mockUseAccountSafely.mockReturnValue({ address: undefined })
+    mockUseNameCheck.mockReturnValue({ status: 'unasked', retry: vi.fn() })
     render(<Pricing {...makeProps()} />)
     expectNameCheck(false)
+    expect(screen.getByTestId('connect-button')).toBeInTheDocument()
   })
 
   it('should not check the name of a registration already begun', () => {

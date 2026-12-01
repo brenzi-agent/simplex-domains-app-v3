@@ -455,23 +455,46 @@ describe('TransactionStageModal', () => {
         })
         expect(mockSendTransaction).toHaveBeenCalled()
       })
-      it('should disable try again while the request cannot be created again', async () => {
-        const failed = {
-          transaction: { ...mockTransaction, hash: '0x123', stage: 'failed' } as const,
+      describe('when the request cannot be created again', () => {
+        const failed = { hash: '0x123', stage: 'failed' } as const
+        const failsAgain = async (transaction: GenericTransaction) => {
+          mockCreateAccessList.mockResolvedValue({ accessList: [], gasUsed: '0x64' })
+          mockEstimateGas.mockResolvedValue(1n)
+          const { unmount } = await renderHelper({ transaction })
+          await waitFor(() =>
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled(),
+          )
+          unmount()
+          let fail = (_: Error) => {}
+          mockEstimateGas.mockReturnValue(
+            new Promise((_, reject) => {
+              fail = reject
+            }),
+          )
+          await renderHelper({ transaction })
+          await waitFor(() => expect(mockEstimateGas).toHaveBeenCalledTimes(2))
+          return async () => {
+            await act(async () => fail(new HttpRequestError({ url: '' })))
+            await waitFor(() => expect(screen.getByText('HTTP request failed.')).toBeVisible())
+          }
         }
-        mockCreateAccessList.mockResolvedValue({ accessList: [], gasUsed: '0x64' })
-        mockEstimateGas.mockResolvedValue(1n)
-        const { unmount } = await renderHelper(failed)
-        await waitFor(() =>
-          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled(),
-        )
-        unmount()
-        mockEstimateGas.mockRejectedValue(new HttpRequestError({ url: '' }))
-        await renderHelper(failed)
-        await waitFor(() => expect(mockEstimateGas).toHaveBeenCalledTimes(2))
-        await waitFor(() =>
-          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled(),
-        )
+        it('should disable try again of a commit, while it is created and with its error', async () => {
+          const commit = {
+            name: 'commitName',
+            data: { name: 'alicebakery.simplex' },
+            ...failed,
+          } as unknown as GenericTransaction
+          const failNow = await failsAgain(commit)
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+          await failNow()
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+        })
+        it('should leave try again of another transaction enabled', async () => {
+          const failNow = await failsAgain({ ...mockTransaction, ...failed })
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()
+          await failNow()
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()
+        })
       })
     })
   })

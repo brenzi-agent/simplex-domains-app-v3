@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@app/test-utils'
 
+import { onlineManager } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { isNameUnavailable, useNameCheck } from './useNameCheck'
@@ -24,6 +25,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  onlineManager.setOnline(true)
   vi.useRealTimers()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
@@ -31,14 +33,21 @@ afterEach(() => {
 
 describe('isNameUnavailable', () => {
   it('should ask the service for the label of the name, in a request without a preflight', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
     answer({ unavailable: true })
     expect(await isNameUnavailable('alicebakery.simplex')).toBe(true)
     expect(mockFetch).toHaveBeenCalledOnce()
     const [url, request] = mockFetch.mock.calls[0]
     expect(url).toBe(`${SERVICE}/api/name/check`)
-    expect(request).toMatchObject({ method: 'POST', body: '{"label":"alicebakery"}' })
+    expect(request).toMatchObject({
+      method: 'POST',
+      body: '{"label":"alicebakery"}',
+      redirect: 'error',
+    })
     expect(request.headers).toBeUndefined()
-    expect(request.signal).toBeInstanceOf(AbortSignal)
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000)
+    expect(request.signal).toBe(timeout.mock.results[0].value)
+    timeout.mockRestore()
   })
 
   it('should keep an answer for 5 minutes', async () => {
@@ -104,12 +113,20 @@ describe('useNameCheck', () => {
 
   it('should make no request until it is enabled', async () => {
     const name = newName()
-    const { rerender } = renderHook(({ enabled }) => useNameCheck({ name, enabled }), {
+    const { result, rerender } = renderHook(({ enabled }) => useNameCheck({ name, enabled }), {
       initialProps: { enabled: false },
     })
     expect(mockFetch).not.toHaveBeenCalled()
+    expect(result.current.status).toBe('unasked')
     answer({ unavailable: false })
     rerender({ enabled: true })
-    await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce())
+    await waitFor(() => expect(result.current.status).toBe('available'))
+    expect(mockFetch).toHaveBeenCalledOnce()
+  })
+
+  it('should wait without an answer while the browser is offline', () => {
+    onlineManager.setOnline(false)
+    const { result } = renderHook(() => useNameCheck({ name: newName(), enabled: true }))
+    expect(result.current.status).toBe('loading')
   })
 })
