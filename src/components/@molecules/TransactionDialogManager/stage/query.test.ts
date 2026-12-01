@@ -52,13 +52,13 @@ describe('createTransactionRequestQueryFn', () => {
   const mockGetCommitment = vi.mocked(getCommitment)
   const mockCreateTransactionRequest = vi.mocked(createTransactionRequest)
 
-  const createRequest = (name: TransactionName, client = {}) =>
+  const createRequest = (name: TransactionName, client = {}, data: object = REGISTRATION) =>
     createTransactionRequestQueryFn({ getClient: () => client } as unknown as ConfigWithEns)({
       connectorClient: { account: { address: ACCOUNT } } as unknown as ConnectorClientWithEns,
       connections: [] as never,
     })({
       queryKey: [
-        { key: 'commit', step: 0, name, data: REGISTRATION as never },
+        { key: 'commit', step: 0, name, data: data as never },
         1,
         ACCOUNT,
         undefined,
@@ -94,8 +94,13 @@ describe('createTransactionRequestQueryFn', () => {
   ])('should create the commit, already on chain, of a name that %s', async (_, setAnswer) => {
     setAnswer()
     const client = {}
+    const data = {
+      ...REGISTRATION,
+      terms: { kind: 'general', hash: zeroHash },
+      credit: { owner: ACCOUNT },
+    }
     mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: false })
-    expect((await createRequest('commitName', client)).data).not.toBeNull()
+    expect((await createRequest('commitName', client, data)).data).not.toBeNull()
     expect(mockGetCommitment).toHaveBeenCalledWith(client, makeCommitment(REGISTRATION))
   })
 

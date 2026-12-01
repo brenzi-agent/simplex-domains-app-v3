@@ -78,6 +78,7 @@ export const useNameCheck = ({ name, enabled }: { name: string; enabled: boolean
       queryFn: initialOptions.queryFn,
       enabled,
       retry: false,
+      refetchOnWindowFocus: false,
       refetchInterval: ({ state }) => (state.data ? ANSWER_KEPT : false),
       gcTime: 0,
     }),

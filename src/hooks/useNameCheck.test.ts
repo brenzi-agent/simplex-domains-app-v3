@@ -158,10 +158,12 @@ describe('useNameCheck', () => {
     expect(result.current.status).toBe('loading')
   })
 
-  it('should retry no failed request by itself, and keep no answer in the cache', () => {
+  it('should ask neither again by itself nor on focus, and keep no answer in the cache', () => {
     answer({ unavailable: false })
     renderHook(() => useNameCheck({ name: newName(), enabled: true }))
-    expect(useQuery).toHaveBeenLastCalledWith(expect.objectContaining({ retry: false, gcTime: 0 }))
+    expect(useQuery).toHaveBeenLastCalledWith(
+      expect.objectContaining({ retry: false, refetchOnWindowFocus: false, gcTime: 0 }),
+    )
   })
 
   it('should ask again every 5 minutes while the name is unavailable', async () => {
