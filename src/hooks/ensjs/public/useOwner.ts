@@ -1,5 +1,5 @@
 import { QueryFunctionContext } from '@tanstack/react-query'
-import { Address, namehash } from 'viem'
+import { Address, isAddressEqual, namehash } from 'viem'
 import { readContract } from 'viem/actions'
 
 import { getOwner, GetOwnerParameters, GetOwnerReturnType } from '@ensdomains/ensjs/public'
@@ -49,11 +49,6 @@ export const getOwnerQueryFn =
 
     const result = await getOwner(client, { name, ...params })
 
-    // SNRC: subnames are registry-owned by the SubnameRegistrar; their effective
-    // owner/manager is the live 2LD NFT holder, derived via SubnameRegistrar.ownerOf
-    // (the same indirection the PublicResolver uses for record auth). Surface that
-    // holder as `owner` so the UI recognises them as the subname's manager (Edit
-    // profile etc.). 2LDs are owned directly and never hit this branch.
     const subnameRegistrar = getSnrcAddresses(chainId)?.SubnameRegistrar as Address | undefined
     if (
       !result?.owner ||
@@ -65,6 +60,11 @@ export const getOwnerQueryFn =
     )
       return result
 
+    // SNRC: subnames are registry-owned by the SubnameRegistrar; their effective
+    // owner/manager is the live 2LD NFT holder, derived via SubnameRegistrar.ownerOf
+    // (the same indirection the PublicResolver uses for record auth). Surface that
+    // holder as `owner` so the UI recognises them as the subname's manager (Edit
+    // profile etc.). 2LDs are owned directly and never hit this branch.
     if (result.owner.toLowerCase() === subnameRegistrar.toLowerCase()) {
       const holder = await readContract(client, {
         address: subnameRegistrar,
@@ -79,7 +79,8 @@ export const getOwnerQueryFn =
       name: name.split('.').slice(-2).join('.'),
       contract: 'registry',
     })
-    return result.owner === holder?.owner ? result : null
+    if (!holder) throw new Error('registry owner is required')
+    return isAddressEqual(result.owner, holder.owner) ? result : null
   }
 
 export const useOwner = <

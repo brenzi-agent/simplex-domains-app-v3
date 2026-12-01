@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled, { css } from 'styled-components'
@@ -147,7 +148,11 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     ready,
   } = useSubnameRegistrarApproval({ address })
 
-  const { data: registryOwner, isLoading: isRegistryOwnerLoading } = useOwner<'registry'>({
+  const {
+    data: registryOwner,
+    isLoading: isRegistryOwnerLoading,
+    isError: isRegistryOwnerError,
+  } = useOwner<'registry'>({
     name,
     contract: 'registry',
     enabled: valid,
@@ -177,7 +182,15 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     isDirtyForRecordAtIndex,
   } = useProfileEditorForm(withDefaultSimplexRecords([]))
 
+  const queryClient = useQueryClient()
+
   const handleSubmit = () => {
+    if (isStale)
+      queryClient.removeQueries({
+        type: 'inactive',
+        predicate: ({ queryKey: [params] }) =>
+          typeof params === 'object' && params !== null && 'name' in params && params.name === name,
+      })
     const profileRecords = stripEmptySimplexRecords(profileEditorFormToProfileRecords(getValues()))
     const payload = [
       ...(!subnameRegistrarApproved
@@ -370,7 +383,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isLoading || isRegistryOwnerLoading}
+                  disabled={!valid || isLoading || isRegistryOwnerLoading || isRegistryOwnerError}
                   loading={isLoading || isRegistryOwnerLoading}
                 >
                   {isDirty

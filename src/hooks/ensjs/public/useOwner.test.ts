@@ -81,6 +81,17 @@ describe('getOwnerQueryFn', () => {
     expect(await ownerOf('a.b.alice.testing')).toBeNull()
   })
 
+  it("rethrows a failed read of the name's holder instead of reporting no owner", async () => {
+    registryOwners({ 'shop.alice.testing': HOLDER })
+    mockGetOwner.mockResolvedValueOnce(registryOwner(HOLDER) as never)
+    mockGetOwner.mockRejectedValueOnce(new Error('rpc'))
+    await expect(ownerOf('shop.alice.testing')).rejects.toThrow('rpc')
+
+    mockGetOwner.mockResolvedValueOnce(registryOwner(HOLDER) as never)
+    mockGetOwner.mockResolvedValueOnce(null)
+    await expect(ownerOf('shop.alice.testing')).rejects.toThrow('registry owner is required')
+  })
+
   it('returns the registry owner when the registry is asked', async () => {
     registryOwners({ 'shop.alice.testing': SUBNAME_REGISTRAR })
     expect(await ownerOf('shop.alice.testing', 'registry')).toEqual(

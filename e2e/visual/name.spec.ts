@@ -8,6 +8,7 @@ import {
   createSubname,
   GRACE_PERIOD_DAYS,
   register,
+  setRegistrySubname,
   setText,
   subnameHolderOf,
   textOf,
@@ -129,6 +130,20 @@ test("a previous holder's subname, created again by the new holder", async ({ pa
   expect(await textOf(subname, 'simplex.contact')).toBe('')
   await expect(page.getByTestId('profile-snippet-name')).toHaveText(subname)
   await expect(page.getByTestId('profile-actions')).toBeVisible()
+  await expect(page.getByTestId('profile-section-simplex')).toHaveCount(0)
+})
+
+test('a subname that the holder set in the registry is not offered for creation', async ({
+  page,
+  app,
+}) => {
+  await seedName()
+  await setRegistrySubname(NAME, 'shop', HOLDER)
+  await app.open(`/${NAME}?tab=subnames`, { accounts: [HOLDER] })
+  await page.getByTestId('add-subname-action').click()
+  await page.getByTestId('add-subname-input').fill('shop')
+  await expect(page.getByText('Name already exists')).toBeVisible()
+  await expect(page.getByTestId('create-subname-next')).toBeDisabled()
 })
 
 test('editing the SimpleX links', async ({ page, app }) => {

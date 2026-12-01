@@ -27,7 +27,7 @@ const callOf = async (method?: 'setRecord' | 'purge') => {
 }
 
 describe('deleteSubname', () => {
-  it('purges a subname, which the contract skips while it is held', async () => {
+  it('purges a subname by its label hash', async () => {
     expect(await callOf('purge')).toEqual({
       to: SUBNAME_REGISTRAR,
       functionName: 'purge',
