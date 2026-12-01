@@ -140,7 +140,7 @@ describe('useRegistrationReducer - records', () => {
     },
   )
 
-  it('a registration restarted with a new secret starts without old records', () => {
+  it('a registration started before the update, restarted after it, starts without old records', () => {
     const result = open(storedBeforeUpdate('transactions', true))
     act(() => result.current.dispatch({ name: 'resetSecret', selected }))
     expect(registrationOf(result.current.item).data).toEqual([clearCall])

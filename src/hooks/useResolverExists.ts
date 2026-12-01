@@ -29,8 +29,10 @@ export const getResolverExistsQueryFn =
   }: QueryFunctionContext<QueryKey<TParams>>) => {
     if (!name) throw new Error('name is required')
     if (!address) throw new Error('address is required')
-    // No subgraph: a new registration clears prior records on the given resolver.
-    return true
+    // No subgraph: this only gates whether the registration flow pre-clears prior
+    // records on the given resolver. SNRC names are freshly registered with no
+    // pre-existing records, so report none.
+    return false
   }
 
 /**
