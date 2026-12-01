@@ -140,17 +140,12 @@ it('should return the correct data', () => {
         ],
       },
       "isCachedData": false,
+      "isError": undefined,
       "isFetching": false,
       "isLoading": false,
       "refetchIfEnabled": [Function],
     }
   `)
-})
-
-it('should return no data after a failed read, also with cached records', () => {
-  mockUseRecords.mockReturnValue({ data: mockUseRecordsData, isError: true })
-  const { result } = renderHook(() => useProfile({ name: 'shop.alice.testing' }))
-  expect(result.current.data).toBeUndefined()
 })
 
 it('should set address value to ETH record value', () => {

@@ -104,7 +104,7 @@ export const useProfile = ({
   })
 
   const returnProfile = useMemo(() => {
-    if (!profile || isProfileError) return undefined
+    if (!profile) return undefined
     return {
       ...profile,
       ...(decodedName
@@ -116,12 +116,13 @@ export const useProfile = ({
       createdAt: subgraphRecords?.createdAt,
       address: profile.coins.find((x) => x.id === 60)?.value as Address | undefined,
     }
-  }, [profile, isProfileError, subgraphRecords, decodedName])
+  }, [profile, subgraphRecords, decodedName])
 
   return {
     data: returnProfile,
     // we only need to depend on profile for loading/cached state because subgraph records are not required to load the profile
     isLoading: isProfileLoading,
+    isError: isProfileError,
     isCachedData: isProfileCachedData || isPlaceholderProfile,
     isFetching: isSubgraphRecordsFetching || isProfileFetching,
     refetchIfEnabled: () => {
