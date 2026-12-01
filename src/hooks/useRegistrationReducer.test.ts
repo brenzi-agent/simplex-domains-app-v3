@@ -1,11 +1,16 @@
+import { renderHook } from '@app/test-utils'
+
 import { describe, expect, it } from 'vitest'
 import { encodeFunctionData, isHex, namehash, pad, parseAbi } from 'viem'
 
 import { EMPTY_BYTES32, makeRegistrationCallData } from '@ensdomains/ensjs/utils'
 
-import { profileRecordsToRecordOptions } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
-import { SelectedItemProperties } from '@app/components/pages/profile/[name]/registration/types'
+import {
+  RegistrationReducerDataItem,
+  SelectedItemProperties,
+} from '@app/components/pages/profile/[name]/registration/types'
 
+import useRegistrationParams from './useRegistrationParams'
 import { reducer } from './useRegistrationReducer'
 
 const RESOLVER = '0x1111111111111111111111111111111111111111'
@@ -61,33 +66,66 @@ describe('useRegistrationReducer - records', () => {
   const profile = {
     name: 'setProfileData' as const,
     selected,
-    payload: { records: [], resolverAddress: RESOLVER },
+    payload: { records: [], clearRecords: true, resolverAddress: RESOLVER },
+  }
+  const clearCall = encodeFunctionData({
+    abi: parseAbi(['function clearRecords(bytes32 node)']),
+    args: [namehash(selected.name)],
+  })
+  const storedBefore = (
+    step: 'profile' | 'transactions',
+    started: boolean,
+  ): RegistrationReducerDataItem => ({
+    ...selected,
+    queue: ['pricing', 'profile', 'info', 'transactions', 'complete'],
+    stepIndex: step === 'profile' ? 1 : 3,
+    seconds: 63072000,
+    reverseRecord: false,
+    durationType: 'years',
+    records: [],
+    resolverAddress: RESOLVER,
+    secret: `0x${'ab'.repeat(32)}`,
+    started,
+    isMoonpayFlow: false,
+    externalTransactionId: '',
+    version: 5,
+  })
+  const registrationOf = (item: RegistrationReducerDataItem) => {
+    const { result } = renderHook(() =>
+      useRegistrationParams({
+        name: selected.name,
+        owner: selected.address as `0x${string}`,
+        registrationData: item,
+      }),
+    )
+    return makeRegistrationCallData(result.current)
   }
 
   it('a new registration starts without old records', () => {
     const { items } = reducer({ items: [] }, profile)
-    const { records, clearRecords, resolverAddress, secret, seconds } = items[0]
-    const { data } = makeRegistrationCallData({
-      name: selected.name,
-      owner: selected.address as `0x${string}`,
-      duration: seconds,
-      secret,
-      resolverAddress,
-      records: profileRecordsToRecordOptions(records, clearRecords),
-    })
-    expect(data).toEqual([
-      encodeFunctionData({
-        abi: parseAbi(['function clearRecords(bytes32 node)']),
-        args: [namehash(selected.name)],
-      }),
-    ])
+    expect(registrationOf(items[0]).data).toEqual([clearCall])
   })
 
-  it('a registration in progress keeps the records its commitment was made with', () => {
-    const { items } = reducer({ items: [] }, profile)
-    const state = reducer({ items: [{ ...items[0], clearRecords: undefined }] }, profile)
+  it('a stored registration without a commitment starts without old records', () => {
+    const { items } = reducer({ items: [storedBefore('profile', false)] }, profile)
+    expect(registrationOf(items[0]).data).toEqual([clearCall])
+  })
+
+  it('a registration committed before is completed with the data of its commitment', () => {
+    const committed = storedBefore('transactions', true)
+    const state = { items: [{ ...committed }] }
+    reducer(state, { name: 'setStarted', selected })
+    reducer(state, { name: 'increaseStep', selected })
     expect(state.items).toHaveLength(1)
-    expect(state.items[0].clearRecords).toBeUndefined()
+    expect(registrationOf(state.items[0])).toEqual(registrationOf(committed))
+  })
+
+  it('a registration restarted with a new secret starts without old records', () => {
+    const { items } = reducer(
+      { items: [storedBefore('transactions', true)] },
+      { name: 'resetSecret', selected },
+    )
+    expect(registrationOf(items[0]).data).toEqual([clearCall])
   })
 })
 

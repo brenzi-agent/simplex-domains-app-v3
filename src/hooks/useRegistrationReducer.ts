@@ -52,7 +52,6 @@ const makeDefaultData = (selected: SelectedItemProperties): RegistrationReducerD
   seconds: getDefaultRegistrationDuration(),
   reverseRecord: false,
   records: [],
-  clearRecords: true,
   resolverAddress: EMPTY_ADDRESS,
   secret: randomSecret({ platformDomain: 'enslabs.eth', campaign: 3 }),
   started: false,
@@ -99,6 +98,7 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     }
     case 'resetSecret': {
       item.secret = randomSecret()
+      item.clearRecords = true
       break
     }
     case 'setQueue': {
@@ -148,6 +148,7 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     }
     case 'setProfileData': {
       if (action.payload.records) item.records = action.payload.records
+      if (action.payload.clearRecords !== undefined) item.clearRecords = action.payload.clearRecords
       if (action.payload.resolverAddress) item.resolverAddress = action.payload.resolverAddress
       break
     }

@@ -197,6 +197,7 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
       name: 'setProfileData',
       payload: {
         records: applyLink ? linkRecords : item.records,
+        clearRecords: resolverExists,
         resolverAddress: defaultResolverAddress,
       },
       selected,
@@ -217,6 +218,7 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
 
   const profileCallback = ({
     records,
+    clearRecords,
     resolverAddress,
     back,
   }: RegistrationStepData['profile'] & BackObj) => {
@@ -231,7 +233,11 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
       })
     }
 
-    dispatch({ name: 'setProfileData', payload: { records, resolverAddress }, selected })
+    dispatch({
+      name: 'setProfileData',
+      payload: { records, clearRecords, resolverAddress },
+      selected,
+    })
     dispatch({ name: back ? 'decreaseStep' : 'increaseStep', selected })
   }
 
