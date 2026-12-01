@@ -493,9 +493,16 @@ export const TransactionStageModal = ({
     enabled: !!transaction && !!transaction.hash && transactionStatus === 'failed',
   })
 
+  const isCommit = transaction.name === 'commitName'
+
   const preTransactionError = useMemo(
-    () => getPreTransactionError({ stage, transactionError, requestError }),
-    [stage, transactionError, requestError],
+    () =>
+      getPreTransactionError({
+        stage,
+        transactionError: isCommit && requestError ? null : transactionError,
+        requestError,
+      }),
+    [stage, isCommit, transactionError, requestError],
   )
 
   const FilledDisplayItems = useMemo(
@@ -521,8 +528,6 @@ export const TransactionStageModal = ({
   }, [helper])
 
   const isParaConnected = hasParaConnection(connections)
-
-  const isCommit = transaction.name === 'commitName'
 
   const PreTransactionError = preTransactionError && (
     <Helper alert="error">{preTransactionError.message}</Helper>

@@ -40,7 +40,6 @@ afterEach(() => {
 
 describe('isNameUnavailable', () => {
   it('should ask the service for the label of the name, in a request without a preflight', async () => {
-    const timeout = vi.spyOn(AbortSignal, 'timeout')
     answer({ unavailable: true })
     expect(await isNameUnavailable('alicebakery.simplex')).toBe(true)
     expect(mockFetch).toHaveBeenCalledOnce()
@@ -52,9 +51,22 @@ describe('isNameUnavailable', () => {
       redirect: 'error',
     })
     expect(request.headers).toBeUndefined()
-    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000)
-    expect(request.signal).toBe(timeout.mock.results[0].value)
-    timeout.mockRestore()
+  })
+
+  it('should end a request without an answer after 10 seconds', async () => {
+    vi.useFakeTimers()
+    mockFetch.mockImplementationOnce(
+      (_, { signal }: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('aborted')))
+        }),
+    )
+    const ended = vi.fn()
+    isNameUnavailable(newName()).catch(ended)
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(ended).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(ended).toHaveBeenCalledOnce()
   })
 
   it('should ask about an unavailable name each time', async () => {

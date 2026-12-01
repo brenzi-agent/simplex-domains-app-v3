@@ -494,6 +494,18 @@ describe('TransactionStageModal', () => {
               .compareDocumentPosition(screen.getByText('transaction.viewEtherscan')),
           ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
         })
+        it('should show the error of a commit that cannot be created over that of its last send', async () => {
+          mockUseSendTransaction.mockReturnValue({ error: new Error('User rejected the request.') })
+          const failNow = await failsAgain({
+            name: 'commitName',
+            data: { name: 'alicebakery.simplex' },
+            ...failed,
+          } as unknown as GenericTransaction)
+          expect(screen.getByText('User rejected the request.')).toBeVisible()
+          await failNow()
+          expect(screen.queryByText('User rejected the request.')).not.toBeInTheDocument()
+          mockUseSendTransaction.mockReturnValue({})
+        })
         it('should leave try again of another transaction enabled', async () => {
           const failNow = await failsAgain({ ...mockTransaction, ...failed })
           expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()

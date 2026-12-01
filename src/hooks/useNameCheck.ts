@@ -11,16 +11,22 @@ const ANSWER_KEPT = 5 * 60_000
 const availableUntil = new Map<string, number>()
 
 const askNamesService = async (service: string, label: string) => {
-  const response = await fetch(`${service}/api/name/check`, {
-    method: 'POST',
-    body: JSON.stringify({ label }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(ANSWER_TIME_LIMIT),
-  })
-  if (response.status !== 200) throw new Error(`name check status ${response.status}`)
-  const { unavailable } = await response.json()
-  if (typeof unavailable !== 'boolean') throw new Error('name check without an answer')
-  return unavailable
+  const controller = new AbortController()
+  const limit = setTimeout(() => controller.abort(), ANSWER_TIME_LIMIT)
+  try {
+    const response = await fetch(`${service}/api/name/check`, {
+      method: 'POST',
+      body: JSON.stringify({ label }),
+      redirect: 'error',
+      signal: controller.signal,
+    })
+    if (response.status !== 200) throw new Error(`name check status ${response.status}`)
+    const { unavailable } = await response.json()
+    if (typeof unavailable !== 'boolean') throw new Error('name check without an answer')
+    return unavailable
+  } finally {
+    clearTimeout(limit)
+  }
 }
 
 export const isNameUnavailable = async (name: string) => {
