@@ -2,7 +2,7 @@ import { ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DesyncedMessage } from '@app/components/@molecules/DesyncedMessage/DesyncedMessage'
-import { checkSubname, formatFullExpiry, isEthLikeTld } from '@app/utils/utils'
+import { formatFullExpiry, isEthLikeSubname } from '@app/utils/utils'
 
 import { useDnsOwner } from './ensjs/dns/useDnsOwner'
 import { useBasicName } from './useBasicName'
@@ -40,10 +40,7 @@ export const useNameDetails = ({ name, subgraphEnabled = true }: UseNameDetailsP
   })
 
   const hideRecords =
-    !!normalisedName &&
-    checkSubname(normalisedName) &&
-    isEthLikeTld(normalisedName) &&
-    registrationStatus !== 'owned'
+    !!normalisedName && isEthLikeSubname(normalisedName) && registrationStatus !== 'owned'
   const profile = useMemo(
     () =>
       records && hideRecords

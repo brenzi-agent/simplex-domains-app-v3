@@ -9,7 +9,7 @@ import { normalise } from '@ensdomains/ensjs/utils'
 import { getOwnerQueryFn, UseOwnerQueryKey } from '@app/hooks/ensjs/public/useOwner'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { ClientWithEns } from '@app/types'
-import { checkSubname, isEthLikeTld } from '@app/utils/utils'
+import { isEthLikeSubname } from '@app/utils/utils'
 
 type Result = { name?: string; address: Address }
 type Options = { cache?: boolean }
@@ -25,7 +25,7 @@ const queryByName = async (
 ): Promise<Result | null> => {
   try {
     const normalisedName = normalise(name)
-    if (checkSubname(normalisedName) && isEthLikeTld(normalisedName)) {
+    if (isEthLikeSubname(normalisedName)) {
       const owner = await readOwner(normalisedName)
       if (!owner) return null
     }

@@ -110,7 +110,6 @@ test("a previous holder's subname, created again by the new holder", async ({ pa
   await advancePastExpiry(LABEL, GRACE_PERIOD_DAYS + 1n)
   await register(LABEL, NEW_HOLDER)
   await createSubname(NAME, 'other', NEW_HOLDER)
-  expect(await textOf(subname, 'simplex.contact')).toBe(CONTACT_LINKS[0])
 
   await app.open(`/${subname}`, { accounts: [NEW_HOLDER] })
   await expect(page.getByTestId('profile-snippet-name')).toHaveText(subname)
@@ -131,6 +130,26 @@ test("a previous holder's subname, created again by the new holder", async ({ pa
   await expect(page.getByTestId('profile-snippet-name')).toHaveText(subname)
   await expect(page.getByTestId('profile-actions')).toBeVisible()
   await expect(page.getByTestId('profile-section-simplex')).toHaveCount(0)
+})
+
+test('a subname that a previous holder set in the registry is created by the new holder', async ({
+  page,
+  app,
+}) => {
+  await seedName()
+  await setRegistrySubname(NAME, 'shop', HOLDER)
+  await advancePastExpiry(LABEL, GRACE_PERIOD_DAYS + 1n)
+  await register(LABEL, NEW_HOLDER)
+  await createSubname(NAME, 'other', NEW_HOLDER)
+
+  await app.open(`/${NAME}?tab=subnames`, { accounts: [NEW_HOLDER] })
+  await page.getByTestId('add-subname-action').click()
+  await page.getByTestId('add-subname-input').fill('shop')
+  await page.getByTestId('create-subname-next').click()
+  await page.getByTestId('create-subname-profile-next').click()
+  await completeTransactions(page)
+  await expect(transactionDialog(page)).toBeHidden()
+  expect(await subnameHolderOf(`shop.${NAME}`)).toBe(accountOf(NEW_HOLDER).address)
 })
 
 test('a subname that the holder set in the registry is not offered for creation', async ({

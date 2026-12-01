@@ -152,11 +152,13 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     data: registryOwner,
     isLoading: isRegistryOwnerLoading,
     isError: isRegistryOwnerError,
+    isCachedData: isRegistryOwnerCached,
   } = useOwner<'registry'>({
     name,
     contract: 'registry',
     enabled: valid,
   })
+  const isProfileLoading = isLoading || isRegistryOwnerLoading || isRegistryOwnerCached
   const isStale =
     ready && registryOwner?.owner?.toLowerCase() === subnameRegistrar?.toLowerCase()
 
@@ -185,12 +187,11 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
   const queryClient = useQueryClient()
 
   const handleSubmit = () => {
-    if (isStale)
-      queryClient.removeQueries({
-        type: 'inactive',
-        predicate: ({ queryKey: [params] }) =>
-          typeof params === 'object' && params !== null && 'name' in params && params.name === name,
-      })
+    queryClient.removeQueries({
+      type: 'inactive',
+      predicate: ({ queryKey: [params] }) =>
+        typeof params === 'object' && params !== null && 'name' in params && params.name === name,
+    })
     const profileRecords = stripEmptySimplexRecords(profileEditorFormToProfileRecords(getValues()))
     const payload = [
       ...(!subnameRegistrarApproved
@@ -383,8 +384,8 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isLoading || isRegistryOwnerLoading || isRegistryOwnerError}
-                  loading={isLoading || isRegistryOwnerLoading}
+                  disabled={!valid || isProfileLoading || isRegistryOwnerError}
+                  loading={isProfileLoading}
                 >
                   {isDirty
                     ? t('action.next', { ns: 'common' })

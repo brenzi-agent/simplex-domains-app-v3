@@ -9,7 +9,7 @@ const reservedAbi = parseAbi([
 ])
 
 /**
- * Reads `SimplexNamePolicy.reservedNames(keccak256(label))` for a fully-qualified
+ * Reads `SimplexNamePolicy.reservedNames(keccak256(label))` for a second-level
  * name (the `.testing` / `.simplex` suffix is stripped before hashing).
  */
 export const useReservedStatus = ({ name }: { name?: string }) => {

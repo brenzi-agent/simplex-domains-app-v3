@@ -29,6 +29,7 @@ export const useValidateSubnameLabel = ({
     data: ownership,
     isLoading: isOwnerLoading,
     isError: isOwnerError,
+    isCachedData: isOwnerCached,
   } = useOwner({
     name: `${validation.name}.${name}`,
     enabled: ownerEnabled,
@@ -43,7 +44,7 @@ export const useValidateSubnameLabel = ({
 
   const pccExpired = usePccExpired({ ownerData: ownership, wrapperData })
 
-  const isLoading = isOwnerLoading || isWrapperDataLoading
+  const isLoading = isOwnerLoading || !!isOwnerCached || isWrapperDataLoading
 
   const { valid, error, expiryLabel } = useMemo(() => {
     if (label === '') return { valid: false, error: undefined }

@@ -31,7 +31,7 @@ const displayItems = (
 ]
 
 // SNRC: subnames are owned by the SubnameRegistrar (soulbound to the 2LD NFT),
-// so deletion goes through it (gated on the 2LD holder), not a raw registry
+// so `deleteSubname` goes through it (gated on the 2LD holder), not a raw registry
 // write. The `contract` field and the upstream methods in Data are legacy and ignored.
 const deleteSubnameSnippet = [
   {

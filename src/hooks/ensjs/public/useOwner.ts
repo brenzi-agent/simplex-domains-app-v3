@@ -11,7 +11,7 @@ import { emptyAddress } from '@app/utils/constants'
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { useQuery } from '@app/utils/query/useQuery'
-import { checkSubname, isEthLikeTld } from '@app/utils/utils'
+import { isEthLikeSubname } from '@app/utils/utils'
 
 const subnameRegistrarOwnerOfAbi = [
   {
@@ -53,8 +53,7 @@ export const getOwnerQueryFn =
     if (
       !result?.owner ||
       params.contract ||
-      !checkSubname(name) ||
-      !isEthLikeTld(name) ||
+      !isEthLikeSubname(name) ||
       !subnameRegistrar ||
       subnameRegistrar === emptyAddress
     )

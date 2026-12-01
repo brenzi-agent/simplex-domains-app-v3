@@ -342,6 +342,16 @@ describe('useValidateSubnameLabel', () => {
     },
   )
 
+  it('should be loading while a cached owner is read again', () => {
+    mockUseOwner.mockReturnValue({ data: null, isLoading: false, isCachedData: true })
+    mockUseWrapperData.mockReturnValue({ data: null, isLoading: false })
+    mockUsePccExpired.mockReturnValue(false)
+    const { result } = renderHook(() =>
+      useValidateSubnameLabel({ name: 'alice.testing', label: 'shop', isWrapped: false }),
+    )
+    expect(result.current.isLoading).toBe(true)
+  })
+
   groups.forEach((group) => {
     describe(group.description, () => {
       group.tests.forEach((test) => {
