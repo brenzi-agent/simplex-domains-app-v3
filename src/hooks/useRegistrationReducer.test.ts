@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isHex, pad } from 'viem'
+import { encodeFunctionData, isHex, namehash, pad, parseAbi } from 'viem'
 
-import { EMPTY_BYTES32 } from '@ensdomains/ensjs/utils'
+import { EMPTY_BYTES32, makeRegistrationCallData } from '@ensdomains/ensjs/utils'
 
+import { profileRecordsToRecordOptions } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import { SelectedItemProperties } from '@app/components/pages/profile/[name]/registration/types'
 
 import { reducer } from './useRegistrationReducer'
+
+const RESOLVER = '0x1111111111111111111111111111111111111111'
 
 describe('useRegistrationReducer - pricing data', () => {
   const selected: SelectedItemProperties = {
@@ -46,6 +49,45 @@ describe('useRegistrationReducer - pricing data', () => {
     })
     reducer(state, { name: 'setCredit', selected, payload: credit })
     expect(state.items[0]).toEqual(expect.objectContaining({ seconds: 63072000, credit }))
+  })
+})
+
+describe('useRegistrationReducer - records', () => {
+  const selected: SelectedItemProperties = {
+    address: '0x2222222222222222222222222222222222222222',
+    name: 'alicebob.simplex',
+    chainId: 1,
+  }
+  const profile = {
+    name: 'setProfileData' as const,
+    selected,
+    payload: { records: [], resolverAddress: RESOLVER },
+  }
+
+  it('a new registration starts without old records', () => {
+    const { items } = reducer({ items: [] }, profile)
+    const { records, clearRecords, resolverAddress, secret, seconds } = items[0]
+    const { data } = makeRegistrationCallData({
+      name: selected.name,
+      owner: selected.address as `0x${string}`,
+      duration: seconds,
+      secret,
+      resolverAddress,
+      records: profileRecordsToRecordOptions(records, clearRecords),
+    })
+    expect(data).toEqual([
+      encodeFunctionData({
+        abi: parseAbi(['function clearRecords(bytes32 node)']),
+        args: [namehash(selected.name)],
+      }),
+    ])
+  })
+
+  it('a registration in progress keeps the records its commitment was made with', () => {
+    const { items } = reducer({ items: [] }, profile)
+    const state = reducer({ items: [{ ...items[0], clearRecords: undefined }] }, profile)
+    expect(state.items).toHaveLength(1)
+    expect(state.items[0].clearRecords).toBeUndefined()
   })
 })
 
