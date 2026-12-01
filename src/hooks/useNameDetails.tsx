@@ -29,7 +29,7 @@ export const useNameDetails = ({ name, subgraphEnabled = true }: UseNameDetailsP
   } = useBasicName({ name })
 
   const {
-    data: profile,
+    data: records,
     isLoading: isProfileLoading,
     isCachedData: isProfileCachedData,
     refetchIfEnabled: refetchProfile,
@@ -38,6 +38,22 @@ export const useNameDetails = ({ name, subgraphEnabled = true }: UseNameDetailsP
     enabled: !!normalisedName && normalisedName !== '[root]',
     subgraphEnabled,
   })
+
+  const isUnownedSubname = registrationStatus === 'notOwned' && basicName.isETH && !basicName.is2LD
+  const profile = useMemo(
+    () =>
+      records && isUnownedSubname
+        ? ({
+            ...records,
+            texts: [],
+            coins: [],
+            contentHash: null,
+            abi: null,
+            address: undefined,
+          } as typeof records)
+        : records,
+    [records, isUnownedSubname],
+  )
 
   const {
     data: dnsOwner,

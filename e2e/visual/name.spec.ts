@@ -124,9 +124,11 @@ test("a previous holder's subname, created again by the new holder", async ({ pa
   await page.getByTestId('create-subname-profile-next').click()
   await matchTransactionDialog(page, 'previous-holder-subname-delete-confirm')
   await completeTransactions(page, 2)
-  await closeTransactionDialog(page)
+  await expect(transactionDialog(page)).toBeHidden()
   expect(await subnameHolderOf(subname)).toBe(accountOf(NEW_HOLDER).address)
   expect(await textOf(subname, 'simplex.contact')).toBe('')
+  await expect(page.getByTestId('profile-snippet-name')).toHaveText(subname)
+  await expect(page.getByTestId('profile-actions')).toBeVisible()
 })
 
 test('editing the SimpleX links', async ({ page, app }) => {

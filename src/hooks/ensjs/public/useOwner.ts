@@ -11,6 +11,7 @@ import { emptyAddress } from '@app/utils/constants'
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { useQuery } from '@app/utils/query/useQuery'
+import { isEthLikeTld } from '@app/utils/utils'
 
 const subnameRegistrarOwnerOfAbi = [
   {
@@ -52,31 +53,34 @@ export const getOwnerQueryFn =
     // owner/manager is the live 2LD NFT holder, derived via SubnameRegistrar.ownerOf
     // (the same indirection the PublicResolver uses for record auth). Surface that
     // holder as `owner` so the UI recognises them as the subname's manager (Edit
-    // profile etc.). 2LDs are owned directly and never hit this branch; a dead/
-    // purged subname returns ownerOf == 0 and is left registrar-owned (uneditable).
+    // profile etc.). 2LDs are owned directly and never hit this branch.
     const subnameRegistrar = getSnrcAddresses(chainId)?.SubnameRegistrar as Address | undefined
+    const labels = name.split('.')
     if (
-      result?.owner &&
-      subnameRegistrar &&
-      subnameRegistrar !== emptyAddress &&
-      result.owner.toLowerCase() === subnameRegistrar.toLowerCase()
-    ) {
-      try {
-        const effectiveOwner = (await readContract(client, {
-          address: subnameRegistrar,
-          abi: subnameRegistrarOwnerOfAbi,
-          functionName: 'ownerOf',
-          args: [BigInt(namehash(name))],
-        })) as Address
-        if (effectiveOwner && effectiveOwner !== emptyAddress) {
-          return { ...result, owner: effectiveOwner }
-        }
-      } catch {
-        /* dead / purged subname — leave registrar-owned */
-      }
+      !result?.owner ||
+      params.contract ||
+      labels.length < 3 ||
+      !isEthLikeTld(name) ||
+      !subnameRegistrar ||
+      subnameRegistrar === emptyAddress
+    )
+      return result
+
+    if (result.owner.toLowerCase() === subnameRegistrar.toLowerCase()) {
+      const holder = await readContract(client, {
+        address: subnameRegistrar,
+        abi: subnameRegistrarOwnerOfAbi,
+        functionName: 'ownerOf',
+        args: [BigInt(namehash(name))],
+      })
+      return holder === emptyAddress ? null : { ...result, owner: holder }
     }
 
-    return result
+    const holder = await getOwner(client, {
+      name: labels.slice(-2).join('.'),
+      contract: 'registry',
+    })
+    return result.owner === holder?.owner ? result : null
   }
 
 export const useOwner = <

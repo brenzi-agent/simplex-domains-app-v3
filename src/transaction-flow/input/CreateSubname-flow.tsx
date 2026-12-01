@@ -28,6 +28,7 @@ import { WrappedHeaderButton } from '@app/components/pages/profile/[name]/regist
 import { ProfileRecord } from '@app/constants/profileRecordOptions'
 import { SIMPLEX_LINK_SEPARATOR } from '@app/constants/simplex'
 import { useContractAddress } from '@app/hooks/chain/useContractAddress'
+import { useOwner } from '@app/hooks/ensjs/public/useOwner'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
 import { useSubnameRegistrarApproval } from '@app/hooks/useSubnameRegistrarApproval'
@@ -140,7 +141,17 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
   const { address } = useAccount()
   // SNRC: subnames are created via the SubnameRegistrar, which needs a one-time
   // registry-wide operator approval from the parent owner.
-  const { approved: subnameRegistrarApproved } = useSubnameRegistrarApproval({ address })
+  const { approved: subnameRegistrarApproved, subnameRegistrar } = useSubnameRegistrarApproval({
+    address,
+  })
+
+  const { data: registryOwner, isLoading: isRegistryOwnerLoading } = useOwner({
+    name,
+    contract: 'registry',
+    enabled: valid,
+  })
+  const isStale =
+    !!subnameRegistrar && registryOwner?.owner?.toLowerCase() === subnameRegistrar.toLowerCase()
 
   const defaultResolverAddress = useContractAddress({ contract: 'ensPublicResolver' })
 
@@ -170,6 +181,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
       ...(!subnameRegistrarApproved
         ? [createTransactionItem('approveSubnameRegistrar', { parent })]
         : []),
+      ...(isStale ? [createTransactionItem('deleteSubname', { name, contract: 'registry' })] : []),
       createTransactionItem('createSubname', {
         label: debouncedLabel,
         parent,
@@ -354,8 +366,8 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isLoading}
-                  loading={isLoading}
+                  disabled={!valid || isLoading || isRegistryOwnerLoading}
+                  loading={isLoading || isRegistryOwnerLoading}
                 >
                   {isDirty
                     ? t('action.next', { ns: 'common' })
