@@ -145,7 +145,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     address,
   })
 
-  const { data: registryOwner, isLoading: isRegistryOwnerLoading } = useOwner({
+  const { data: registryOwner, isLoading: isRegistryOwnerLoading } = useOwner<'registry'>({
     name,
     contract: 'registry',
     enabled: valid,
