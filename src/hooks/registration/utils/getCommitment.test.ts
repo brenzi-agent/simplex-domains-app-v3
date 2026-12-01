@@ -1,3 +1,5 @@
+import { mockFunction } from '@app/test-utils'
+
 import { readContract } from 'viem/actions'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -15,7 +17,7 @@ const COMMITMENT = `0x${'22'.repeat(32)}` as const
 const MAX_AGE = 86400n
 
 const readAnswers = (timestamp: bigint, now: bigint) =>
-  vi.mocked(readContract).mockImplementation(async (_, { functionName }) => {
+  mockFunction(readContract).mockImplementation(async (_, { functionName }) => {
     if (functionName === 'commitments') return timestamp
     return functionName === 'maxCommitmentAge' ? MAX_AGE : now
   })
