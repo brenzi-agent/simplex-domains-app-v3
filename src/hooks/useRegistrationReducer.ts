@@ -76,7 +76,7 @@ export const getSelectedIndex = (
       x.version === REGISTRATION_REDUCER_DATA_ITEM_VERSION,
   )
 
-export const clearRecordsUnlessStarted = (
+const clearRecordsUnlessStarted = (
   state: RegistrationReducerData,
 ): RegistrationReducerData => ({
   items: state.items.map((item) => (item.started ? item : { ...item, clearRecords: true })),

@@ -109,8 +109,13 @@ describe('useRegistrationReducer - records', () => {
 
   it('a new registration starts without old records', () => {
     const result = open()
-    const payload = { records: [], resolverAddress: RESOLVER } as const
-    act(() => result.current.dispatch({ name: 'setProfileData', selected, payload }))
+    act(() =>
+      result.current.dispatch({
+        name: 'setProfileData',
+        selected,
+        payload: { records: [], resolverAddress: RESOLVER },
+      }),
+    )
     expect(registrationOf(result.current.item).data).toEqual([clearCall])
   })
 

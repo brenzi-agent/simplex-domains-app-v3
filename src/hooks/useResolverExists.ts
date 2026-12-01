@@ -29,7 +29,7 @@ export const getResolverExistsQueryFn =
   }: QueryFunctionContext<QueryKey<TParams>>) => {
     if (!name) throw new Error('name is required')
     if (!address) throw new Error('address is required')
-    // No subgraph: the registration flow always clears prior records on the given resolver.
+    // No subgraph: a new registration clears prior records on the given resolver.
     return true
   }
 
