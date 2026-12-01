@@ -553,7 +553,13 @@ export const TransactionStageModal = ({
       return (
         <Button
           onClick={() => handleSendTransaction(request!, actionName, sendTransaction)}
-          disabled={!canEnableTransactionRequest || requestLoading || !request}
+          disabled={
+            !canEnableTransactionRequest ||
+            requestLoading ||
+            !request ||
+            !!requestError ||
+            isTransactionRequestCachedData
+          }
           colorStyle="redSecondary"
           data-testid="transaction-modal-failed-button"
         >

@@ -456,7 +456,9 @@ describe('TransactionStageModal', () => {
         expect(mockSendTransaction).toHaveBeenCalled()
       })
       it('should disable try again while the request cannot be created again', async () => {
-        const failed = { transaction: { ...mockTransaction, hash: '0x123', stage: 'failed' } as const }
+        const failed = {
+          transaction: { ...mockTransaction, hash: '0x123', stage: 'failed' } as const,
+        }
         mockCreateAccessList.mockResolvedValue({ accessList: [], gasUsed: '0x64' })
         mockEstimateGas.mockResolvedValue(1n)
         const { unmount } = await renderHelper(failed)
