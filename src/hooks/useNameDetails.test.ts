@@ -45,4 +45,39 @@ describe('useNameDetails', () => {
     renderHook(() => useNameDetails({ name: '[root]' }))
     expect(mockUseProfile).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }))
   })
+
+  describe('records', () => {
+    const records = {
+      texts: [{ key: 'simplex.contact', value: 'https://smp4.simplex.im/a#link' }],
+      coins: [{ id: 60, name: 'eth', value: '0x1' }],
+      contentHash: { protocolType: 'ipfs', decoded: 'hash' },
+      abi: { contentType: 1, decoded: true, abi: {} },
+      address: '0x1',
+      resolverAddress: '0x2',
+    }
+    const recordsOf = (basicName: object) => {
+      mockUseBasicName.mockReturnValue({ isValid: true, ...basicName })
+      mockUseProfile.mockReturnValue({ data: records, isLoading: false })
+      return renderHook(() => useNameDetails({ name: 'shop.alice.testing' })).result.current.profile
+    }
+
+    it('should return no records of a subname that is not owned', () => {
+      expect(recordsOf({ registrationStatus: 'notOwned', isETH: true, is2LD: false })).toEqual({
+        texts: [],
+        coins: [],
+        contentHash: null,
+        abi: null,
+        address: undefined,
+        resolverAddress: '0x2',
+      })
+    })
+
+    it('should return the records of other names', () => {
+      expect(recordsOf({ registrationStatus: 'owned', isETH: true, is2LD: false })).toBe(records)
+      expect(recordsOf({ registrationStatus: 'notOwned', isETH: true, is2LD: true })).toBe(records)
+      expect(recordsOf({ registrationStatus: 'notOwned', isETH: false, is2LD: false })).toBe(
+        records,
+      )
+    })
+  })
 })

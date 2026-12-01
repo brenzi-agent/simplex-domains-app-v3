@@ -28,6 +28,7 @@ import {
 } from './fixtures'
 
 const HOLDER: User = 'user2'
+const NEW_HOLDER: User = 'user3'
 const LABEL = 'holdername'
 const NAME = `${LABEL}.${TLD}`
 const CHANNEL = 'https://smp6.simplex.im/c#visualtestchannellinkcccccccccccccccccccccccc'
@@ -99,6 +100,33 @@ test('name page after its grace period', async ({ page, app }) => {
   await expect(page.getByText(`Register ${NAME}`, { exact: true })).toBeVisible()
   await expect(page.getByTestId('public-sales-closed')).toBeVisible()
   await matchScreen(page, 'expired.png')
+})
+
+test("a previous holder's subname, created again by the new holder", async ({ page, app }) => {
+  const subname = `mobile.${NAME}`
+  await seedName()
+  await setText(subname, HOLDER, 'simplex.contact', CONTACT_LINKS[0])
+  await advancePastExpiry(LABEL, GRACE_PERIOD_DAYS + 1n)
+  await register(LABEL, NEW_HOLDER)
+  await createSubname(NAME, 'other', NEW_HOLDER)
+  expect(await textOf(subname, 'simplex.contact')).toBe(CONTACT_LINKS[0])
+
+  await app.open(`/${subname}`, { accounts: [NEW_HOLDER] })
+  await expect(page.getByTestId('profile-snippet-name')).toHaveText(subname)
+  await expect(page.getByTestId('profile-section-simplex')).toHaveCount(0)
+  await expect(page.getByTestId('profile-actions')).toHaveCount(0)
+  await matchScreen(page, 'previous-holder-subname.png')
+
+  await app.goto(`/${NAME}?tab=subnames`)
+  await page.getByTestId('add-subname-action').click()
+  await page.getByTestId('add-subname-input').fill('mobile')
+  await page.getByTestId('create-subname-next').click()
+  await page.getByTestId('create-subname-profile-next').click()
+  await matchTransactionDialog(page, 'previous-holder-subname-delete-confirm')
+  await completeTransactions(page, 2)
+  await closeTransactionDialog(page)
+  expect(await subnameHolderOf(subname)).toBe(accountOf(NEW_HOLDER).address)
+  expect(await textOf(subname, 'simplex.contact')).toBe('')
 })
 
 test('editing the SimpleX links', async ({ page, app }) => {
