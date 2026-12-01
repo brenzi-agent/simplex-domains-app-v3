@@ -216,15 +216,16 @@ describe('getRecordsQueryFn', () => {
     expect(mockHasNoOwner).toHaveBeenCalledWith(config, 'shop.alice.testing', 1337)
   })
 
-  it('returns only the resolver of a subname that is not held', async () => {
+  it('returns no records and no resolver of a subname that is not held, without a read', async () => {
     mockHasNoOwner.mockResolvedValue(true)
     expect(await recordsOf('shop.alice.testing')).toEqual({
       texts: [],
       coins: [],
       contentHash: null,
       abi: null,
-      resolverAddress: '0x2',
+      resolverAddress: '0x0000000000000000000000000000000000000000',
     })
+    expect(mockGetRecords).not.toHaveBeenCalled()
   })
 
   it('reads the owner before the records, and rethrows its failed read', async () => {

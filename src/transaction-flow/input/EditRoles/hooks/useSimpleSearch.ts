@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { QueryFunctionContext, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Address, isAddress } from 'viem'
 import { useChainId, useConfig } from 'wagmi'
@@ -83,11 +83,11 @@ export const useSimpleSearch = (options: Options = {}) => {
       { name },
       chainId,
       undefined,
-      'simpleSearch',
+      undefined,
       'getAddressRecord',
     ]
-    const queryFn = getAddressRecordQueryFn(config)
-    return queryClient.fetchQuery({ queryKey, queryFn, gcTime: 0, retry: false })
+    const context = { queryKey } as QueryFunctionContext<UseAddressRecordQueryKey>
+    return getAddressRecordQueryFn(config)(context)
   }
 
   const { mutate, isPending, ...rest } = useMutation({

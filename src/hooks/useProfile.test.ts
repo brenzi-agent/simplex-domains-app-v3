@@ -147,6 +147,12 @@ it('should return the correct data', () => {
   `)
 })
 
+it('should return no data after a failed read, also with cached records', () => {
+  mockUseRecords.mockReturnValue({ data: mockUseRecordsData, isError: true })
+  const { result } = renderHook(() => useProfile({ name: 'shop.alice.testing' }))
+  expect(result.current.data).toBeUndefined()
+})
+
 it('should set address value to ETH record value', () => {
   const { result } = renderHook(() => useProfile({ name: 'test.eth' }))
   expect(result.current.data!.address).toEqual('ETH-value')

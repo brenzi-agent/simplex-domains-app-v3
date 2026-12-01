@@ -88,6 +88,7 @@ export const useProfile = ({
     isLoading: isProfileLoading,
     isCachedData: isProfileCachedData,
     isPlaceholderData: isPlaceholderProfile,
+    isError: isProfileError,
     isFetching: isProfileFetching,
     refetchIfEnabled: refetchProfile,
   } = useRecords({
@@ -103,7 +104,7 @@ export const useProfile = ({
   })
 
   const returnProfile = useMemo(() => {
-    if (!profile) return undefined
+    if (!profile || isProfileError) return undefined
     return {
       ...profile,
       ...(decodedName
@@ -115,7 +116,7 @@ export const useProfile = ({
       createdAt: subgraphRecords?.createdAt,
       address: profile.coins.find((x) => x.id === 60)?.value as Address | undefined,
     }
-  }, [profile, subgraphRecords, decodedName])
+  }, [profile, isProfileError, subgraphRecords, decodedName])
 
   return {
     data: returnProfile,

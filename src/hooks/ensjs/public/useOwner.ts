@@ -89,7 +89,7 @@ export const hasNoOwner = async (
 ) => {
   const queryKey: UseOwnerQueryKey = [{ name }, chainId, undefined, undefined, 'getOwner']
   const context = { queryKey } as QueryFunctionContext<UseOwnerQueryKey>
-  return !(await getOwnerQueryFn(config)(context))
+  return !(await getOwnerQueryFn(config)(context))?.owner
 }
 
 export const useOwner = <

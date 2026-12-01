@@ -122,6 +122,11 @@ describe('hasNoOwner', () => {
     expect(await hasNoOwner(config, 'shop.alice.testing', 1337)).toBe(unowned)
   })
 
+  it('is true when the owner was not answered', async () => {
+    mockGetOwner.mockResolvedValue({ ownershipLevel: 'registry' } as never)
+    expect(await hasNoOwner(config, 'shop.alice.testing', 1337)).toBe(true)
+  })
+
   it('rethrows a failed read of the owner', async () => {
     mockGetOwner.mockRejectedValue(new Error('rpc'))
     await expect(hasNoOwner(config, 'shop.alice.testing', 1337)).rejects.toThrow('rpc')
