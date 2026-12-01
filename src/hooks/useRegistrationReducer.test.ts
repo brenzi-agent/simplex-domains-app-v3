@@ -1,15 +1,23 @@
-import { describe, expect, it } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { encodeFunctionData, isHex, namehash, pad, parseAbi } from 'viem'
 
 import { EMPTY_BYTES32, makeRegistrationCallData } from '@ensdomains/ensjs/utils'
 
-import { profileRecordsToRecordOptions } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import {
   RegistrationReducerDataItem,
+  RegistrationStep,
   SelectedItemProperties,
 } from '@app/components/pages/profile/[name]/registration/types'
 
-import { reducer } from './useRegistrationReducer'
+import useRegistrationParams from './useRegistrationParams'
+import useRegistrationReducer, { reducer } from './useRegistrationReducer'
+
+vi.mock('@app/hooks/useReferrer')
+vi.mock('wagmi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useChainId: () => 1,
+}))
 
 const RESOLVER = '0x1111111111111111111111111111111111111111'
 
@@ -61,24 +69,13 @@ describe('useRegistrationReducer - records', () => {
     name: 'alicebob.simplex',
     chainId: 1,
   }
-  const profile = {
-    name: 'setProfileData' as const,
-    selected,
-    payload: { records: [], resolverAddress: RESOLVER },
-  }
   const clearCall = encodeFunctionData({
     abi: parseAbi(['function clearRecords(bytes32 node)']),
     args: [namehash(selected.name)],
   })
-  const steps: RegistrationReducerDataItem['queue'] = [
-    'pricing',
-    'profile',
-    'info',
-    'transactions',
-    'complete',
-  ]
-  const storedBefore = (
-    step: RegistrationReducerDataItem['queue'][number],
+  const steps: RegistrationStep[] = ['pricing', 'profile', 'info', 'transactions', 'complete']
+  const storedBeforeUpdate = (
+    step: RegistrationStep,
     started: boolean,
   ): RegistrationReducerDataItem => ({
     ...selected,
@@ -95,52 +92,50 @@ describe('useRegistrationReducer - records', () => {
     externalTransactionId: '',
     version: 5,
   })
-  const registrationOf = (item: RegistrationReducerDataItem) =>
-    makeRegistrationCallData({
-      name: selected.name,
-      owner: selected.address as `0x${string}`,
-      duration: item.seconds,
-      secret: item.secret,
-      resolverAddress: item.resolverAddress,
-      records: profileRecordsToRecordOptions(item.records, item.clearRecords),
-    })
+  const open = (...items: RegistrationReducerDataItem[]) => {
+    localStorage.setItem('registration-status', JSON.stringify({ items }))
+    return renderHook(() => useRegistrationReducer(selected)).result
+  }
+  const registrationOf = (registrationData: RegistrationReducerDataItem) =>
+    makeRegistrationCallData(
+      renderHook(() =>
+        useRegistrationParams({
+          name: selected.name,
+          owner: selected.address as `0x${string}`,
+          registrationData,
+        }),
+      ).result.current,
+    )
 
   it('a new registration starts without old records', () => {
-    const { items } = reducer({ items: [] }, profile)
-    expect(registrationOf(items[0]).data).toEqual([clearCall])
+    expect(registrationOf(open().current.item).data).toEqual([clearCall])
   })
 
-  it('a registration stored before at the profile step starts without old records', () => {
-    const { items } = reducer({ items: [storedBefore('profile', false)] }, profile)
-    expect(registrationOf(items[0]).data).toEqual([clearCall])
-  })
-
-  it.each([false, true])(
-    'a registration stored before at the info step starts without old records, started: %s',
-    (started) => {
-      const { items } = reducer(
-        { items: [storedBefore('info', started)] },
-        { name: 'increaseStep', selected },
-      )
-      expect(registrationOf(items[0]).data).toEqual([clearCall])
+  it.each(['pricing', 'profile', 'info', 'transactions'] as const)(
+    'a registration not started before the update, at the %s step, starts without old records',
+    (step) => {
+      const { item } = open(storedBeforeUpdate(step, false)).current
+      expect(registrationOf(item).data).toEqual([clearCall])
     },
   )
 
-  it('a registration committed before is completed with the data of its commitment', () => {
-    const committed = storedBefore('transactions', true)
-    const state = { items: [{ ...committed }] }
-    reducer(state, { name: 'setStarted', selected })
-    reducer(state, { name: 'increaseStep', selected })
-    expect(state.items).toHaveLength(1)
-    expect(registrationOf(state.items[0])).toEqual(registrationOf(committed))
-  })
+  it.each(['info', 'transactions'] as const)(
+    'a registration started before the update, at the %s step, keeps the data of its commitment',
+    (step) => {
+      const stored = storedBeforeUpdate(step, true)
+      const result = open(stored)
+      expect(registrationOf(result.current.item)).toEqual(registrationOf(stored))
+      act(() => result.current.dispatch({ name: 'setStarted', selected }))
+      act(() => result.current.dispatch({ name: 'increaseStep', selected }))
+      expect(result.current.state.items).toHaveLength(1)
+      expect(registrationOf(result.current.item)).toEqual(registrationOf(stored))
+    },
+  )
 
   it('a registration restarted with a new secret starts without old records', () => {
-    const { items } = reducer(
-      { items: [storedBefore('transactions', true)] },
-      { name: 'resetSecret', selected },
-    )
-    expect(registrationOf(items[0]).data).toEqual([clearCall])
+    const result = open(storedBeforeUpdate('transactions', true))
+    act(() => result.current.dispatch({ name: 'resetSecret', selected }))
+    expect(registrationOf(result.current.item).data).toEqual([clearCall])
   })
 })
 

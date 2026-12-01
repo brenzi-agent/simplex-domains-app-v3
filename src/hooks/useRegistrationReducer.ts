@@ -52,6 +52,7 @@ const makeDefaultData = (selected: SelectedItemProperties): RegistrationReducerD
   seconds: getDefaultRegistrationDuration(),
   reverseRecord: false,
   records: [],
+  clearRecords: true,
   resolverAddress: EMPTY_ADDRESS,
   secret: randomSecret({ platformDomain: 'enslabs.eth', campaign: 3 }),
   started: false,
@@ -74,6 +75,12 @@ export const getSelectedIndex = (
       x.chainId === selected.chainId &&
       x.version === REGISTRATION_REDUCER_DATA_ITEM_VERSION,
   )
+
+export const clearRecordsUnlessStarted = (
+  state: RegistrationReducerData,
+): RegistrationReducerData => ({
+  items: state.items.map((item) => (item.started ? item : { ...item, clearRecords: true })),
+})
 
 /* eslint-disable no-param-reassign */
 export const reducer = (state: RegistrationReducerData, action: RegistrationReducerAction) => {
@@ -127,7 +134,6 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
       }
 
       item.stepIndex += 1
-      if (item.queue[item.stepIndex] === 'transactions') item.clearRecords = true
       break
     }
     case 'setPricingData': {
@@ -150,7 +156,6 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     case 'setProfileData': {
       if (action.payload.records) item.records = action.payload.records
       if (action.payload.resolverAddress) item.resolverAddress = action.payload.resolverAddress
-      item.clearRecords = true
       break
     }
     case 'setExternalTransactionId': {
@@ -197,7 +202,7 @@ const useRegistrationReducer = ({
   const [state, dispatch] = useLocalStorageReducer<
     RegistrationReducerData,
     RegistrationReducerAction
-  >('registration-status', reducer, { items: [] })
+  >('registration-status', reducer, { items: [] }, clearRecordsUnlessStarted)
 
   let item = defaultData
   if (isBrowser) {
