@@ -3,7 +3,14 @@ import { act, renderHook, waitFor } from '@app/test-utils'
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { useQuery } from '@app/utils/query/useQuery'
+
 import { isNameUnavailable, useNameCheck } from './useNameCheck'
+
+vi.mock('@app/utils/query/useQuery', async (importOriginal) => {
+  const original = await importOriginal<{ useQuery: typeof useQuery }>()
+  return { ...original, useQuery: vi.fn(original.useQuery) }
+})
 
 const SERVICE = 'https://service.test'
 const FIVE_MINUTES = 5 * 60_000
@@ -50,7 +57,16 @@ describe('isNameUnavailable', () => {
     timeout.mockRestore()
   })
 
-  it('should keep an answer for 5 minutes', async () => {
+  it('should ask about an unavailable name each time', async () => {
+    const name = newName()
+    answer({ unavailable: true })
+    expect(await isNameUnavailable(name)).toBe(true)
+    answer({ unavailable: false })
+    expect(await isNameUnavailable(name)).toBe(false)
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('should keep the answer that a name is available for 5 minutes', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     const name = newName()
     answer({ unavailable: false })
@@ -124,9 +140,32 @@ describe('useNameCheck', () => {
     expect(mockFetch).toHaveBeenCalledOnce()
   })
 
-  it('should wait without an answer while the browser is offline', () => {
+  it('should wait without an answer while its request is paused', () => {
     onlineManager.setOnline(false)
     const { result } = renderHook(() => useNameCheck({ name: newName(), enabled: true }))
     expect(result.current.status).toBe('loading')
+  })
+
+  it('should retry no failed request by itself, and keep no answer in the cache', () => {
+    answer({ unavailable: false })
+    renderHook(() => useNameCheck({ name: newName(), enabled: true }))
+    expect(useQuery).toHaveBeenLastCalledWith(expect.objectContaining({ retry: false, gcTime: 0 }))
+  })
+
+  it('should ask again every 5 minutes while the name is unavailable', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const name = newName()
+    answer({ unavailable: true })
+    const { result } = renderHook(() => useNameCheck({ name, enabled: true }))
+    await waitFor(() => expect(result.current.status).toBe('unavailable'))
+    answer({ unavailable: false })
+    const pass = (time: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(time)
+      })
+    await pass(FIVE_MINUTES)
+    await waitFor(() => expect(result.current.status).toBe('available'))
+    await pass(2 * FIVE_MINUTES)
+    expect(mockFetch).toHaveBeenCalledTimes(2)
   })
 })

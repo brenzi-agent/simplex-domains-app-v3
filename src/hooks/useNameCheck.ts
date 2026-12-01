@@ -8,7 +8,7 @@ import { useQueryOptions } from './useQueryOptions'
 const ANSWER_TIME_LIMIT = 10_000
 const ANSWER_KEPT = 5 * 60_000
 
-const keptAnswers = new Map<string, { unavailable: boolean; keptUntil: number }>()
+const availableUntil = new Map<string, number>()
 
 const askNamesService = async (service: string, label: string) => {
   const response = await fetch(`${service}/api/name/check`, {
@@ -27,10 +27,9 @@ export const isNameUnavailable = async (name: string) => {
   const service = process.env.NEXT_PUBLIC_NAMES_SERVICE_URL
   if (!service) return false
   const label = name.split('.')[0]
-  const kept = keptAnswers.get(label)
-  if (kept && Date.now() < kept.keptUntil) return kept.unavailable
+  if (Date.now() < (availableUntil.get(label) ?? 0)) return false
   const unavailable = await askNamesService(service, label)
-  keptAnswers.set(label, { unavailable, keptUntil: Date.now() + ANSWER_KEPT })
+  if (!unavailable) availableUntil.set(label, Date.now() + ANSWER_KEPT)
   return unavailable
 }
 
@@ -73,6 +72,7 @@ export const useNameCheck = ({ name, enabled }: { name: string; enabled: boolean
       queryFn: initialOptions.queryFn,
       enabled,
       retry: false,
+      refetchInterval: ({ state }) => (state.data ? ANSWER_KEPT : false),
       gcTime: 0,
     }),
   )

@@ -13,7 +13,10 @@ import {
 import { call, estimateGas, getTransaction, prepareTransactionRequest } from 'viem/actions'
 import { useConnections } from 'wagmi'
 
+import { makeCommitment } from '@ensdomains/ensjs/utils'
+
 import { SupportedChain } from '@app/constants/chains'
+import { getCommitment } from '@app/hooks/registration/utils/getCommitment'
 import { CacheBust, TransactionStatus } from '@app/hooks/transactions/transactionStore'
 import { useAddRecentTransaction } from '@app/hooks/transactions/useAddRecentTransaction'
 import { useIsSafeApp } from '@app/hooks/useIsSafeApp'
@@ -193,11 +196,16 @@ type CreateTransactionRequestUnsafeParameters = {
   connections: any
 }
 
-const requireAvailableName = async ({ name }: TransactionData<'commitName'>) => {
-  const unavailable = await isNameUnavailable(name).catch(() => {
-    throw new Error(`${name} could not be checked, and is checked again on the next block.`)
-  })
-  if (unavailable) throw new Error(`${name} is not available.`)
+const requireAvailableName = async (client: ClientWithEns, data: TransactionData<'commitName'>) => {
+  const unavailable = await isNameUnavailable(data.name).catch(() => undefined)
+  if (unavailable === false) return
+  const commitment = await getCommitment(client, makeCommitment(data))
+  if (commitment && !commitment.isExpired) return
+  throw new Error(
+    unavailable
+      ? `${data.name} is not available.`
+      : `${data.name} could not be checked, and is checked again on the next block.`,
+  )
 }
 
 export const createTransactionRequestUnsafe = async ({
@@ -208,7 +216,7 @@ export const createTransactionRequestUnsafe = async ({
   connections,
 }: CreateTransactionRequestUnsafeParameters) => {
   if (params.name === 'commitName')
-    await requireAvailableName(params.data as TransactionData<'commitName'>)
+    await requireAvailableName(client, params.data as TransactionData<'commitName'>)
 
   const transactionRequest = await createTransactionRequest({
     name: params.name,

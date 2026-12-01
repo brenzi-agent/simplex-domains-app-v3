@@ -673,6 +673,9 @@ const Pricing = ({
     enabled:
       !!address &&
       !registrationData.started &&
+      !isReserved &&
+      !isTooShort &&
+      (!blockedByNftGate || !!credit) &&
       (publicSalesOpen !== false || !!credit) &&
       (!terms.required || !!acceptance.acceptedTerms),
   })

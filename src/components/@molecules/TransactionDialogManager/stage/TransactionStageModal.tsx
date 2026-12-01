@@ -522,6 +522,12 @@ export const TransactionStageModal = ({
 
   const isParaConnected = hasParaConnection(connections)
 
+  const isCommit = transaction.name === 'commitName'
+
+  const PreTransactionError = preTransactionError && (
+    <Helper alert="error">{preTransactionError.message}</Helper>
+  )
+
   const ActionButton = useMemo(() => {
     const requestOutdated = !!requestError || isTransactionRequestCachedData
     const handleCompleteTransaction = () => {
@@ -558,7 +564,7 @@ export const TransactionStageModal = ({
             !canEnableTransactionRequest ||
             requestLoading ||
             !request ||
-            (transaction.name === 'commitName' && requestOutdated)
+            (isCommit && requestOutdated)
           }
           colorStyle="redSecondary"
           data-testid="transaction-modal-failed-button"
@@ -595,12 +601,7 @@ export const TransactionStageModal = ({
 
     return (
       <Button
-        disabled={
-          !canEnableTransactionRequest ||
-          requestLoading ||
-          !request ||
-          requestOutdated
-        }
+        disabled={!canEnableTransactionRequest || requestLoading || !request || requestOutdated}
         loading={requestLoading}
         onClick={() => handleSendTransaction(request!, actionName, sendTransaction)}
         data-testid="transaction-modal-confirm-button"
@@ -621,7 +622,7 @@ export const TransactionStageModal = ({
     stage,
     stepCount,
     t,
-    transaction.name,
+    isCommit,
     transactionLoading,
     request,
     isTransactionRequestCachedData,
@@ -638,6 +639,7 @@ export const TransactionStageModal = ({
         {attemptedTransactionError && (
           <Helper alert="error">{t(attemptedTransactionError.message)}</Helper>
         )}
+        {isCommit && PreTransactionError}
         {FilledDisplayItems}
         {HelperContent}
         {transaction.hash && (
@@ -645,7 +647,7 @@ export const TransactionStageModal = ({
             {t('transaction.viewEtherscan')}
           </Outlink>
         )}
-        {preTransactionError && <Helper alert="error">{preTransactionError.message}</Helper>}
+        {!isCommit && PreTransactionError}
       </Dialog.Content>
       <Dialog.Footer
         currentStep={currentStep}

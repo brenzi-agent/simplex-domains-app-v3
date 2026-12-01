@@ -384,6 +384,19 @@ describe('Pricing', () => {
     expectNameCheck(false)
   })
 
+  it.each([
+    ['reserved', () => mockUseReservedStatus.mockReturnValue({ isReserved: true, loaded: true })],
+    ['too short', () => mockUseControllerLimits.mockReturnValue({ minCharLength: 10 })],
+    [
+      'for holders of an NFT only',
+      () => mockUseNftGateStatus.mockReturnValue({ required: true, hasNft: false, loaded: true }),
+    ],
+  ])('should not check a name that is %s', (_, refuse) => {
+    refuse()
+    render(<Pricing {...makeProps()} />)
+    expectNameCheck(false)
+  })
+
   it('should not check the name while public sales are closed, without an allowance', () => {
     mockUseControllerLimits.mockReturnValue({ publicSalesOpen: false })
     render(<Pricing {...makeProps()} />)

@@ -488,6 +488,11 @@ describe('TransactionStageModal', () => {
           expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
           await failNow()
           expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+          expect(
+            screen
+              .getByText('HTTP request failed.')
+              .compareDocumentPosition(screen.getByText('transaction.viewEtherscan')),
+          ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
         })
         it('should leave try again of another transaction enabled', async () => {
           const failNow = await failsAgain({ ...mockTransaction, ...failed })
