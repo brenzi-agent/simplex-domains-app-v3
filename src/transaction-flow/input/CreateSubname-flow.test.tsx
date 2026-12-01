@@ -71,10 +71,7 @@ const enterLabel = async () => {
 }
 
 const create = { name: 'createSubname', data: { label: 'shop', parent: PARENT } }
-const purge = {
-  name: 'deleteSubname',
-  data: { name: NAME, contract: 'registry', method: 'purge' },
-}
+const purge = { name: 'purgeSubname', data: { label: 'shop', parent: PARENT } }
 
 describe('CreateSubname', () => {
   beforeEach(() => {

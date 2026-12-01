@@ -11,6 +11,9 @@ import { ConfigWithEns, CreateQueryKey, PartialBy, QueryConfig } from '@app/type
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { useQuery } from '@app/utils/query/useQuery'
+import { isEthLikeSubname } from '@app/utils/utils'
+
+import { getOwnerQueryFn, UseOwnerQueryKey } from './useOwner'
 
 type UseAddressRecordParameters = PartialBy<GetAddressRecordParameters, 'name'>
 
@@ -24,10 +27,19 @@ export type UseAddressRecordQueryKey<
 
 export const getAddressRecordQueryFn =
   (config: ConfigWithEns) =>
-  async <TParams extends UseAddressRecordParameters>({
-    queryKey: [{ name, ...params }, chainId],
-  }: QueryFunctionContext<UseAddressRecordQueryKey<TParams>>) => {
+  async <TParams extends UseAddressRecordParameters>(
+    context: QueryFunctionContext<UseAddressRecordQueryKey<TParams>>,
+  ) => {
+    const {
+      queryKey: [{ name, ...params }, chainId],
+    } = context
     if (!name) throw new Error('name is required')
+
+    if (isEthLikeSubname(name)) {
+      const queryKey: UseOwnerQueryKey = [{ name }, chainId, undefined, undefined, 'getOwner']
+      const owner = await getOwnerQueryFn(config)({ ...context, queryKey })
+      if (!owner) return null
+    }
 
     const client = config.getClient({ chainId })
 

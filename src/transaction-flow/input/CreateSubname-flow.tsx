@@ -198,7 +198,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
         ? [createTransactionItem('approveSubnameRegistrar', { parent })]
         : []),
       ...(isStale
-        ? [createTransactionItem('deleteSubname', { name, contract: 'registry', method: 'purge' })]
+        ? [createTransactionItem('purgeSubname', { label: debouncedLabel, parent })]
         : []),
       createTransactionItem('createSubname', {
         label: debouncedLabel,

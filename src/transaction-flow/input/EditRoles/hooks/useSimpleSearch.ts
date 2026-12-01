@@ -3,33 +3,31 @@ import { useEffect } from 'react'
 import { Address, isAddress } from 'viem'
 import { useChainId, useConfig } from 'wagmi'
 
-import { getAddressRecord, getName } from '@ensdomains/ensjs/public'
+import { getName } from '@ensdomains/ensjs/public'
 import { normalise } from '@ensdomains/ensjs/utils'
 
-import { getOwnerQueryFn, UseOwnerQueryKey } from '@app/hooks/ensjs/public/useOwner'
+import {
+  getAddressRecordQueryFn,
+  UseAddressRecordQueryKey,
+  UseAddressRecordReturnType,
+} from '@app/hooks/ensjs/public/useAddressRecord'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { ClientWithEns } from '@app/types'
-import { isEthLikeSubname } from '@app/utils/utils'
 
 type Result = { name?: string; address: Address }
 type Options = { cache?: boolean }
 
 type QueryByNameParams = {
   name: string
-  readOwner: (name: string) => Promise<unknown>
 }
 
 const queryByName = async (
-  client: ClientWithEns,
-  { name, readOwner }: QueryByNameParams,
+  readAddressRecord: (name: string) => Promise<UseAddressRecordReturnType>,
+  { name }: QueryByNameParams,
 ): Promise<Result | null> => {
   try {
     const normalisedName = normalise(name)
-    if (isEthLikeSubname(normalisedName)) {
-      const owner = await readOwner(normalisedName)
-      if (!owner) return null
-    }
-    const record = await getAddressRecord(client, { name: normalisedName })
+    const record = await readAddressRecord(normalisedName)
     const address = record?.value as Address
     if (!address) throw new Error('No address found')
     return {
@@ -80,21 +78,28 @@ export const useSimpleSearch = (options: Options = {}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const readOwner = (name: string) => {
-    const queryKey: UseOwnerQueryKey = [{ name }, chainId, undefined, 'simpleSearch', 'getOwner']
-    return queryClient.fetchQuery({ queryKey, queryFn: getOwnerQueryFn(config), staleTime: 0 })
+  const readAddressRecord = (name: string) => {
+    const queryKey: UseAddressRecordQueryKey = [
+      { name },
+      chainId,
+      undefined,
+      'simpleSearch',
+      'getAddressRecord',
+    ]
+    const queryFn = getAddressRecordQueryFn(config)
+    return queryClient.fetchQuery({ queryKey, queryFn, gcTime: 0, retry: false })
   }
 
   const { mutate, isPending, ...rest } = useMutation({
     mutationFn: async (query: string) => {
       if (query.length < 3) throw new Error('Query too short')
-      if (cache) {
+      if (cache && isAddress(query)) {
         const cachedData = queryClient.getQueryData<Result[]>(createQueryKey(query))
         if (cachedData) return cachedData
       }
       const client = config.getClient({ chainId })
       const results = await Promise.allSettled([
-        queryByName(client, { name: query, readOwner }),
+        queryByName(readAddressRecord, { name: query }),
         ...(isAddress(query) ? [queryByAddress(client, { address: query })] : []),
       ])
       const filteredData = results
@@ -112,7 +117,7 @@ export const useSimpleSearch = (options: Options = {}) => {
       return Object.values(filteredData) as Result[]
     },
     onSuccess: (data, variables) => {
-      queryClient.setQueryData(createQueryKey(variables), data)
+      if (isAddress(variables)) queryClient.setQueryData(createQueryKey(variables), data)
     },
   })
   const debouncedMutate = useDebouncedCallback(mutate, 500)

@@ -122,7 +122,7 @@ test("a previous holder's subname, created again by the new holder", async ({ pa
   await page.getByTestId('add-subname-input').fill('mobile')
   await page.getByTestId('create-subname-next').click()
   await page.getByTestId('create-subname-profile-next').click()
-  await matchTransactionDialog(page, 'previous-holder-subname-delete-confirm')
+  await matchTransactionDialog(page, 'previous-holder-subname-remove-confirm')
   await completeTransactions(page, 2)
   await expect(transactionDialog(page)).toBeHidden()
   expect(await subnameHolderOf(subname)).toBe(accountOf(NEW_HOLDER).address)

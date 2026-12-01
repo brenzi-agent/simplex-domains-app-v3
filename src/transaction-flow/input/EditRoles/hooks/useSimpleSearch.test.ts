@@ -10,46 +10,56 @@ import { useSimpleSearch } from './useSimpleSearch'
 
 vi.mock('@ensdomains/ensjs/public')
 vi.mock('@app/hooks/ensjs/public/useOwner')
+vi.mock('@app/hooks/useDebouncedCallback', () => ({ default: (callback: unknown) => callback }))
 
 const ADDRESS = '0x2222222222222222222222222222222222222222'
+const NAME = 'shop.alice.testing'
+const FOUND = [{ name: NAME, address: ADDRESS }]
 
 const mockGetAddressRecord = vi.mocked(getAddressRecord)
-const mockGetOwnerQueryFn = vi.mocked(getOwnerQueryFn)
 const readOwner = vi.fn()
 
-const resultsOf = async (query: string) => {
+const search = () => {
   const { result } = renderHook(() => useSimpleSearch())
-  act(() => result.current.mutate(query))
-  await waitFor(() => expect(result.current.isSuccess).toBe(true), { timeout: 3000 })
-  return result.current.data
+  return async (query: string) => {
+    await act(async () => result.current.mutate(query))
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    return result.current.data
+  }
 }
 
 describe('useSimpleSearch', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    mockGetOwnerQueryFn.mockReturnValue(readOwner)
+    vi.mocked(getOwnerQueryFn).mockReturnValue(readOwner)
     mockGetAddressRecord.mockResolvedValue({ id: 60, name: 'eth', value: ADDRESS })
   })
 
   it('finds the address of a subname that is held', async () => {
     readOwner.mockResolvedValue({ owner: ADDRESS, ownershipLevel: 'registry' })
-    expect(await resultsOf('shop.alice.testing')).toEqual([
-      { name: 'shop.alice.testing', address: ADDRESS },
-    ])
+    expect(await search()(NAME)).toEqual(FOUND)
   })
 
   it('finds no address of a subname that is not held', async () => {
     readOwner.mockResolvedValue(null)
-    expect(await resultsOf('shop.alice.testing')).toEqual([])
+    expect(await search()(NAME)).toEqual([])
   })
 
   it('finds no address of a subname whose owner could not be read', async () => {
     readOwner.mockRejectedValue(new Error('rpc'))
-    expect(await resultsOf('shop.alice.testing')).toEqual([])
+    expect(await search()(NAME)).toEqual([])
+  })
+
+  it('reads the owner of a subname again when it is searched again', async () => {
+    const resultsOf = search()
+    readOwner.mockResolvedValue({ owner: ADDRESS, ownershipLevel: 'registry' })
+    expect(await resultsOf(NAME)).toEqual(FOUND)
+    readOwner.mockResolvedValue(null)
+    await waitFor(async () => expect(await resultsOf(NAME)).toEqual([]))
   })
 
   it('finds the address of other names without reading their owner', async () => {
-    expect(await resultsOf('alice.testing')).toEqual([{ name: 'alice.testing', address: ADDRESS }])
+    expect(await search()('alice.testing')).toEqual([{ name: 'alice.testing', address: ADDRESS }])
     expect(readOwner).not.toHaveBeenCalled()
   })
 })

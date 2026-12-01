@@ -52,14 +52,19 @@ export const DogFood = ({
   const chainId = useChainId()
   const { address } = useAccount()
 
-  const { data: addressRecordData } = useAddressRecord({
+  const {
+    data: addressRecordData,
+    isCachedData,
+    isError,
+  } = useAddressRecord({
     enabled: !!ethNameInput?.includes('.'),
     name: ethNameInput,
   })
 
   const ethNameAddress = useMemo(() => {
+    if (isCachedData || isError) return ''
     return addressRecordData?.value || ''
-  }, [addressRecordData?.value])
+  }, [addressRecordData?.value, isCachedData, isError])
 
   // Update react value of address
   const finalValue = inputWatch?.includes('.') ? ethNameAddress : inputWatch
