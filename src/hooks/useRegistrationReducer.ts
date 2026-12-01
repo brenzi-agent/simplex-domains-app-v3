@@ -127,6 +127,7 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
       }
 
       item.stepIndex += 1
+      if (item.queue[item.stepIndex] === 'transactions') item.clearRecords = true
       break
     }
     case 'setPricingData': {
@@ -148,8 +149,8 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     }
     case 'setProfileData': {
       if (action.payload.records) item.records = action.payload.records
-      if (action.payload.clearRecords !== undefined) item.clearRecords = action.payload.clearRecords
       if (action.payload.resolverAddress) item.resolverAddress = action.payload.resolverAddress
+      item.clearRecords = true
       break
     }
     case 'setExternalTransactionId': {

@@ -1,16 +1,14 @@
-import { renderHook } from '@app/test-utils'
-
 import { describe, expect, it } from 'vitest'
 import { encodeFunctionData, isHex, namehash, pad, parseAbi } from 'viem'
 
 import { EMPTY_BYTES32, makeRegistrationCallData } from '@ensdomains/ensjs/utils'
 
+import { profileRecordsToRecordOptions } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import {
   RegistrationReducerDataItem,
   SelectedItemProperties,
 } from '@app/components/pages/profile/[name]/registration/types'
 
-import useRegistrationParams from './useRegistrationParams'
 import { reducer } from './useRegistrationReducer'
 
 const RESOLVER = '0x1111111111111111111111111111111111111111'
@@ -66,19 +64,26 @@ describe('useRegistrationReducer - records', () => {
   const profile = {
     name: 'setProfileData' as const,
     selected,
-    payload: { records: [], clearRecords: true, resolverAddress: RESOLVER },
+    payload: { records: [], resolverAddress: RESOLVER },
   }
   const clearCall = encodeFunctionData({
     abi: parseAbi(['function clearRecords(bytes32 node)']),
     args: [namehash(selected.name)],
   })
+  const steps: RegistrationReducerDataItem['queue'] = [
+    'pricing',
+    'profile',
+    'info',
+    'transactions',
+    'complete',
+  ]
   const storedBefore = (
-    step: 'profile' | 'transactions',
+    step: RegistrationReducerDataItem['queue'][number],
     started: boolean,
   ): RegistrationReducerDataItem => ({
     ...selected,
-    queue: ['pricing', 'profile', 'info', 'transactions', 'complete'],
-    stepIndex: step === 'profile' ? 1 : 3,
+    queue: steps,
+    stepIndex: steps.indexOf(step),
     seconds: 63072000,
     reverseRecord: false,
     durationType: 'years',
@@ -90,26 +95,36 @@ describe('useRegistrationReducer - records', () => {
     externalTransactionId: '',
     version: 5,
   })
-  const registrationOf = (item: RegistrationReducerDataItem) => {
-    const { result } = renderHook(() =>
-      useRegistrationParams({
-        name: selected.name,
-        owner: selected.address as `0x${string}`,
-        registrationData: item,
-      }),
-    )
-    return makeRegistrationCallData(result.current)
-  }
+  const registrationOf = (item: RegistrationReducerDataItem) =>
+    makeRegistrationCallData({
+      name: selected.name,
+      owner: selected.address as `0x${string}`,
+      duration: item.seconds,
+      secret: item.secret,
+      resolverAddress: item.resolverAddress,
+      records: profileRecordsToRecordOptions(item.records, item.clearRecords),
+    })
 
   it('a new registration starts without old records', () => {
     const { items } = reducer({ items: [] }, profile)
     expect(registrationOf(items[0]).data).toEqual([clearCall])
   })
 
-  it('a stored registration without a commitment starts without old records', () => {
+  it('a registration stored before at the profile step starts without old records', () => {
     const { items } = reducer({ items: [storedBefore('profile', false)] }, profile)
     expect(registrationOf(items[0]).data).toEqual([clearCall])
   })
+
+  it.each([false, true])(
+    'a registration stored before at the info step starts without old records, started: %s',
+    (started) => {
+      const { items } = reducer(
+        { items: [storedBefore('info', started)] },
+        { name: 'increaseStep', selected },
+      )
+      expect(registrationOf(items[0]).data).toEqual([clearCall])
+    },
+  )
 
   it('a registration committed before is completed with the data of its commitment', () => {
     const committed = storedBefore('transactions', true)
