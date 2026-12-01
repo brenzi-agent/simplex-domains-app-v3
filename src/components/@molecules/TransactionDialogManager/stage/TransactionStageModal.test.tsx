@@ -3,7 +3,7 @@ import { act, fireEvent, mockFunction, render, screen, userEvent, waitFor } from
 
 import type { MockedFunctionDeep } from '@vitest/spy'
 import { ComponentProps } from 'react'
-import { Account, TransactionRequest } from 'viem'
+import { Account, HttpRequestError, TransactionRequest } from 'viem'
 import { estimateGas, prepareTransactionRequest } from 'viem/actions'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useClient, useConnections, useConnectorClient, useSendTransaction } from 'wagmi'
@@ -454,6 +454,22 @@ describe('TransactionStageModal', () => {
           fireEvent.click(screen.getByTestId('transaction-modal-failed-button'))
         })
         expect(mockSendTransaction).toHaveBeenCalled()
+      })
+      it('should disable try again while the request cannot be created again', async () => {
+        const failed = { transaction: { ...mockTransaction, hash: '0x123', stage: 'failed' } as const }
+        mockCreateAccessList.mockResolvedValue({ accessList: [], gasUsed: '0x64' })
+        mockEstimateGas.mockResolvedValue(1n)
+        const { unmount } = await renderHelper(failed)
+        await waitFor(() =>
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled(),
+        )
+        unmount()
+        mockEstimateGas.mockRejectedValue(new HttpRequestError({ url: '' }))
+        await renderHelper(failed)
+        await waitFor(() => expect(mockEstimateGas).toHaveBeenCalledTimes(2))
+        await waitFor(() =>
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled(),
+        )
       })
     })
   })
