@@ -52,6 +52,7 @@ const makeDefaultData = (selected: SelectedItemProperties): RegistrationReducerD
   seconds: getDefaultRegistrationDuration(),
   reverseRecord: false,
   records: [],
+  clearRecords: true,
   resolverAddress: EMPTY_ADDRESS,
   secret: randomSecret({ platformDomain: 'enslabs.eth', campaign: 3 }),
   started: false,

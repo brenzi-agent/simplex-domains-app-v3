@@ -30,9 +30,8 @@ export const getResolverExistsQueryFn =
     if (!name) throw new Error('name is required')
     if (!address) throw new Error('address is required')
     // No subgraph: this only gates whether the registration flow pre-clears prior
-    // records on the given resolver. SNRC names are freshly registered with no
-    // pre-existing records, so report none.
-    return false
+    // records on the given resolver, which it always does.
+    return true
   }
 
 /**
