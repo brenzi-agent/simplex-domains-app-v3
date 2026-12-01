@@ -158,7 +158,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     contract: 'registry',
     enabled: valid,
   })
-  const isProfileLoading = isLoading || isRegistryOwnerLoading || isRegistryOwnerCached
+  const isOwnerLoading = isLoading || isRegistryOwnerLoading || isRegistryOwnerCached
   const isStale =
     ready && registryOwner?.owner?.toLowerCase() === subnameRegistrar?.toLowerCase()
 
@@ -384,8 +384,8 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isProfileLoading || isRegistryOwnerError}
-                  loading={isProfileLoading}
+                  disabled={!valid || isOwnerLoading || isRegistryOwnerError}
+                  loading={isOwnerLoading}
                 >
                   {isDirty
                     ? t('action.next', { ns: 'common' })

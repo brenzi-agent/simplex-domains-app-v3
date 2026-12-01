@@ -102,6 +102,20 @@ describe('CreateSubname', () => {
     expect(mockDispatch).toHaveBeenCalledWith({ name: 'setTransactions', payload: test.payload })
   })
 
+  it('asks for the approval before the purge', async () => {
+    mockFunction(useSubnameRegistrarApproval).mockReturnValue({
+      approved: false,
+      subnameRegistrar: SUBNAME_REGISTRAR,
+      ready: true,
+    })
+    registryOwner(SUBNAME_REGISTRAR)
+    await userEvent.click(await enterLabel())
+    expect(mockDispatch).toHaveBeenCalledWith({
+      name: 'setTransactions',
+      payload: [{ name: 'approveSubnameRegistrar', data: { parent: PARENT } }, purge, create],
+    })
+  })
+
   it.each([ZERO, PREVIOUS_HOLDER, SUBNAME_REGISTRAR])(
     'removes the cached data of the subname with the registry owner %s',
     async (owner) => {
