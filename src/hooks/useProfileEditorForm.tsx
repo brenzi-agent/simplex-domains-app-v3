@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -32,6 +33,11 @@ const SUPPORTED_AVUP_ENDPOINTS = [
 export type ProfileEditorForm = {
   records: ProfileRecord[]
 } & AvatarEditorType
+
+const simplexKeyOf = (record: ProfileRecord) =>
+  record.group === 'simplex'
+    ? supportedSimplexRecordKeys.find((key) => key === record.key)
+    : undefined
 
 export const isDirtyForRecordAtIndexCalc = (
   index: number,
@@ -150,7 +156,7 @@ export const useProfileEditorForm = (
         if (!isValid) return t('steps.profile.errors.invalidValue') as string
         return true
       }
-    const simplexKey = supportedSimplexRecordKeys.find((key) => key === record.key)
+    const simplexKey = simplexKeyOf(record)
     if (simplexKey) {
       const heldValue = previousRecords.find(({ key }) => key === simplexKey)?.value
       return (value?: string) =>
@@ -178,9 +184,17 @@ export const useProfileEditorForm = (
   })
 
   records.forEach((record, index) => {
-    if (record.group === 'simplex')
+    if (simplexKeyOf(record))
       register(`records.${index}.value`, { validate: validatorForRecord(record) })
   })
+
+  useEffect(() => {
+    trigger(
+      getValues('records').flatMap((record, index) =>
+        simplexKeyOf(record) ? [`records.${index}.value` as const] : [],
+      ),
+    )
+  }, [getValues, trigger])
 
   const isDirtyForRecordAtIndex = (index: number) => {
     return isDirtyForRecordAtIndexCalc(index, defaultValues.records, getValues('records'))
