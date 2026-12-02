@@ -1,13 +1,13 @@
+import { makeSimplexLink, SIMPLEX_LINK_KEY as KEY } from '@root/test/mock/makeSimplexLink'
 import { describe, expect, it } from 'vitest'
 
 import { acceptsSimplexValue, parseSimplexUrls, simplexLinkType } from './simplexLinks'
 
-const KEY = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
 const ONION = 'abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuvwx.onion'
-const CONTACT = `https://smp16.simplex.im/a#${KEY}`
-const SECOND_CONTACT = `https://smp17.simplex.im/a#${KEY}`
-const CHANNEL = `https://smp16.simplex.im/c#${KEY}`
-const GROUP = `https://smp16.simplex.im/g#${KEY}`
+const CONTACT = makeSimplexLink('a')
+const SECOND_CONTACT = makeSimplexLink('a', 'smp17.simplex.im')
+const CHANNEL = makeSimplexLink('c')
+const GROUP = makeSimplexLink('g')
 
 describe('simplexLinkType', () => {
   it.each([

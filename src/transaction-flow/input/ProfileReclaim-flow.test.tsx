@@ -1,5 +1,7 @@
 import { fireEvent, mockFunction, render, screen } from '@app/test-utils'
 
+import { makeMockIntersectionObserver } from '@root/test/mock/makeMockIntersectionObserver'
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useContractAddress } from '@app/hooks/chain/useContractAddress'
@@ -10,10 +12,9 @@ import ProfileReclaim from './ProfileReclaim-flow'
 vi.mock('@app/hooks/chain/useContractAddress')
 vi.mock('@app/hooks/useProfile')
 
-const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
-const contact = `https://smp16.simplex.im/a#${key}`
-const group = `https://smp16.simplex.im/g#${key}`
-const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+const contact = makeSimplexLink('a')
+const group = makeSimplexLink('g')
+const channelError = simplexLinkError('simplex.channel')
 
 mockFunction(useContractAddress).mockReturnValue('0x123' as any)
 mockFunction(useProfile).mockReturnValue({
@@ -21,11 +22,7 @@ mockFunction(useProfile).mockReturnValue({
   isLoading: false,
 })
 
-window.IntersectionObserver = vi.fn().mockReturnValue({
-  observe: () => null,
-  unobserve: () => null,
-  disconnect: () => null,
-})
+makeMockIntersectionObserver()
 
 const renderReclaim = () =>
   render(

@@ -1,5 +1,7 @@
 import { fireEvent, mockFunction, render, screen, userEvent, waitFor } from '@app/test-utils'
 
+import { makeMockIntersectionObserver } from '@root/test/mock/makeMockIntersectionObserver'
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { describe, expect, it, vi } from 'vitest'
 import { useAccount } from 'wagmi'
 
@@ -22,16 +24,11 @@ mockFunction(useContractAddress).mockReturnValue('0x123' as any)
 mockFunction(useSubnameRegistrarApproval).mockReturnValue({ approved: true })
 mockFunction(useValidateSubnameLabel).mockReturnValue({ valid: true, isLoading: false })
 
-window.IntersectionObserver = vi.fn().mockReturnValue({
-  observe: () => null,
-  unobserve: () => null,
-  disconnect: () => null,
-})
+makeMockIntersectionObserver()
 
-const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
-const contact = `https://smp16.simplex.im/a#${key}`
-const group = `https://smp16.simplex.im/g#${key}`
-const contactError = 'steps.profile.options.groups.simplex.errors.simplex.contact'
+const contact = makeSimplexLink('a')
+const group = makeSimplexLink('g')
+const contactError = simplexLinkError('simplex.contact')
 
 describe('CreateSubname', () => {
   it('should refuse a group link in the contact field, and accept a contact address', async () => {

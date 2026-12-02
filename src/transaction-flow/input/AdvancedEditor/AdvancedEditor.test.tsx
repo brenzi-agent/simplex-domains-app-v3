@@ -10,6 +10,7 @@ import {
   within,
 } from '@app/test-utils'
 
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useProfile } from '@app/hooks/useProfile'
@@ -418,10 +419,9 @@ describe('AdvancedEditor', () => {
   })
 
   describe('SimpleX links', () => {
-    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
-    const contact = `https://smp16.simplex.im/a#${key}`
-    const group = `https://smp16.simplex.im/g#${key}`
-    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+    const contact = makeSimplexLink('a')
+    const group = makeSimplexLink('g')
+    const channelError = simplexLinkError('simplex.channel')
 
     const renderWithChannel = async () => {
       mockUseProfile.mockReturnValue({
@@ -464,6 +464,29 @@ describe('AdvancedEditor', () => {
       const channel = await renderWithChannel()
       await userEvent.clear(channel)
       await userEvent.type(channel, contact)
+      await userEvent.tab()
+      expect(await screen.findByText(channelError)).toBeVisible()
+      expect(screen.getByRole('button', { name: 'action.save' })).toBeDisabled()
+    })
+
+    it('should refuse a group link in a channel record added in the editor', async () => {
+      render(
+        <AdvancedEditor
+          dispatch={mockDispatch}
+          onDismiss={() => {}}
+          data={{ name: 'test.simplex' }}
+        />,
+      )
+      const addButton = await screen.findByTestId('add-record-button')
+      await userEvent.type(
+        within(addButton).getByTestId('add-record-button-input'),
+        'simplex.channel',
+      )
+      await userEvent.click(await within(addButton).findByText('action.add'))
+      const channel = within(await screen.findByTestId('record-input-simplex.channel')).getByTestId(
+        'record-input-input',
+      )
+      await userEvent.type(channel, group)
       await userEvent.tab()
       expect(await screen.findByText(channelError)).toBeVisible()
       expect(screen.getByRole('button', { name: 'action.save' })).toBeDisabled()

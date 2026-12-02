@@ -1,5 +1,6 @@
 import { act, renderHook } from '@app/test-utils'
 
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { describe, expect, it } from 'vitest'
 
 import registerI18n from '@app/../public/locales/en/register.json'
@@ -287,15 +288,14 @@ describe('useProfileEditorForm', () => {
   })
 
   describe('SimpleX links', () => {
-    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
-    const contact = `https://smp16.simplex.im/a#${key}`
-    const channel = `https://smp16.simplex.im/c#${key}`
-    const group = `https://smp16.simplex.im/g#${key}`
-    const otherGroup = `https://smp17.simplex.im/g#${key}`
+    const contact = makeSimplexLink('a')
+    const channel = makeSimplexLink('c')
+    const group = makeSimplexLink('g')
+    const otherGroup = makeSimplexLink('g', 'smp17.simplex.im')
     const contactRecord: ProfileRecord = { key: 'simplex.contact', group: 'simplex', type: 'text' }
     const channelRecord: ProfileRecord = { key: 'simplex.channel', group: 'simplex', type: 'text' }
-    const contactError = 'steps.profile.options.groups.simplex.errors.simplex.contact'
-    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+    const contactError = simplexLinkError('simplex.contact')
+    const channelError = simplexLinkError('simplex.channel')
 
     it('should accept links of the type of their record, and an empty value', async () => {
       const { result } = renderHook(() => useProfileEditorForm([]))

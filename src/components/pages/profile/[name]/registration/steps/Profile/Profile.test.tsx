@@ -1,5 +1,6 @@
 import { fireEvent, mockFunction, render, screen, userEvent, waitFor } from '@app/test-utils'
 
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAccount } from 'wagmi'
 
@@ -268,10 +269,9 @@ describe('Profile', () => {
   })
 
   describe('SimpleX links', () => {
-    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
-    const channel = `https://smp16.simplex.im/c#${key}`
-    const group = `https://smp16.simplex.im/g#${key}`
-    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+    const channel = makeSimplexLink('c')
+    const group = makeSimplexLink('g')
+    const channelError = simplexLinkError('simplex.channel')
 
     it('should show at once the error of a link of another type from a register link, and keep Next disabled', async () => {
       render(
