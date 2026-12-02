@@ -21,7 +21,7 @@ import {
   formSafeKey,
   getDirtyFields,
 } from '@app/utils/editor'
-import { holdsLinksOfItsType } from '@app/utils/simplexLinks'
+import { acceptsSimplexValue } from '@app/utils/simplexLinks'
 
 const getFieldsByType = (type: 'text' | 'addr' | 'contentHash', data: AdvancedEditorType) => {
   const entries = []
@@ -116,8 +116,7 @@ const useAdvancedEditor = ({ name, profile, isLoading, overwrites, callback }: P
     if (!simplexKey) return undefined
     const heldValue = profile?.texts?.find((text) => text.key === simplexKey)?.value
     return (value: string) =>
-      value === heldValue ||
-      holdsLinksOfItsType(simplexKey, value) ||
+      acceptsSimplexValue(simplexKey, value, heldValue) ||
       t(`steps.profile.options.groups.simplex.errors.${simplexKey}`, { ns: 'register' })
   }
 

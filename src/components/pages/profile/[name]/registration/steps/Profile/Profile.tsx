@@ -23,7 +23,7 @@ import { ProfileEditorForm, useProfileEditorForm } from '@app/hooks/useProfileEd
 import { BackObj, RegistrationReducerDataItem, RegistrationStepData } from '../../types'
 import { AddProfileRecordView } from './AddProfileRecordView'
 import { MultiUrlField } from '@app/components/@molecules/MultiUrlField/MultiUrlField'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 import { CustomProfileRecordInput } from './CustomProfileRecordInput'
 import { ProfileRecordInput } from './ProfileRecordInput'

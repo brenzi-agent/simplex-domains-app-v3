@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { holdsLinksOfItsType, simplexLinkType } from './simplexLinks'
+import { acceptsSimplexValue, parseSimplexUrls, simplexLinkType } from './simplexLinks'
 
 const KEY = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
 const ONION = 'abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuvwx.onion'
@@ -74,7 +74,7 @@ describe('simplexLinkType', () => {
   })
 })
 
-describe('holdsLinksOfItsType', () => {
+describe('acceptsSimplexValue', () => {
   it.each([
     ['simplex.contact', CONTACT],
     ['simplex.contact', `${CONTACT};${SECOND_CONTACT}`],
@@ -83,7 +83,7 @@ describe('holdsLinksOfItsType', () => {
     ['simplex.channel', ' ; '],
     ['simplex.channel', undefined],
   ] as const)('accepts in %s the value %s', (key, value) => {
-    expect(holdsLinksOfItsType(key, value)).toBe(true)
+    expect(acceptsSimplexValue(key, value, undefined)).toBe(true)
   })
 
   it.each([
@@ -94,6 +94,56 @@ describe('holdsLinksOfItsType', () => {
     ['simplex.channel', GROUP],
     ['simplex.channel', 'https://simplex.chat'],
   ] as const)('refuses in %s the value %s', (key, value) => {
-    expect(holdsLinksOfItsType(key, value)).toBe(false)
+    expect(acceptsSimplexValue(key, value, undefined)).toBe(false)
+  })
+
+  it('accepts the value the name holds while it is unchanged, and checks any other value', () => {
+    expect(acceptsSimplexValue('simplex.channel', GROUP, GROUP)).toBe(true)
+    expect(acceptsSimplexValue('simplex.channel', CONTACT, GROUP)).toBe(false)
+    expect(acceptsSimplexValue('simplex.channel', CHANNEL, GROUP)).toBe(true)
+    expect(acceptsSimplexValue('simplex.channel', '', GROUP)).toBe(true)
+  })
+})
+
+// Round-trip rule must stay identical to scripts/resolver/snrc-resolve.py's
+// split helper. Mirrors the cases in test_snrc_resolve.py — change them in
+// lockstep. The separator is `;` (see SIMPLEX_LINK_SEPARATOR).
+describe('parseSimplexUrls', () => {
+  it('returns an empty list for empty / undefined / whitespace input', () => {
+    expect(parseSimplexUrls('')).toEqual([])
+    expect(parseSimplexUrls(undefined)).toEqual([])
+    expect(parseSimplexUrls('   ')).toEqual([])
+    expect(parseSimplexUrls(' ; ; ')).toEqual([])
+  })
+
+  it('returns a one-element list for a single URL', () => {
+    expect(parseSimplexUrls('https://smp16.simplex.im/a#H1')).toEqual([
+      'https://smp16.simplex.im/a#H1',
+    ])
+  })
+
+  it('splits a semicolon-separated value into an ordered list', () => {
+    expect(
+      parseSimplexUrls('https://smp16.simplex.im/a#H1;https://smp19.simplex.im/a#H1'),
+    ).toEqual(['https://smp16.simplex.im/a#H1', 'https://smp19.simplex.im/a#H1'])
+  })
+
+  it('trims whitespace around each semicolon-separated entry', () => {
+    expect(
+      parseSimplexUrls('  https://smp16.simplex.im/a#H1 ;\thttps://smp19.simplex.im/a#H1 '),
+    ).toEqual(['https://smp16.simplex.im/a#H1', 'https://smp19.simplex.im/a#H1'])
+  })
+
+  it('drops empty entries from doubled or trailing separators', () => {
+    expect(parseSimplexUrls('https://smp16.simplex.im/a#H1;')).toEqual([
+      'https://smp16.simplex.im/a#H1',
+    ])
+    expect(
+      parseSimplexUrls('https://smp16.simplex.im/a#H1;;https://smp19.simplex.im/a#H1'),
+    ).toEqual(['https://smp16.simplex.im/a#H1', 'https://smp19.simplex.im/a#H1'])
+  })
+
+  it('preserves the order of the input', () => {
+    expect(parseSimplexUrls('c;a;b')).toEqual(['c', 'a', 'b'])
   })
 })

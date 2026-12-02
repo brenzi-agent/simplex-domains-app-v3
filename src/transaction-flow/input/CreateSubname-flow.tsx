@@ -31,7 +31,7 @@ import { useContractAddress } from '@app/hooks/chain/useContractAddress'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
 import { useSubnameRegistrarApproval } from '@app/hooks/useSubnameRegistrarApproval'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 import { useValidateSubnameLabel } from '../../hooks/useValidateSubnameLabel'
 import { createTransactionItem } from '../transaction'

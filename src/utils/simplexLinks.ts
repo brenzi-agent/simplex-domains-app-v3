@@ -1,9 +1,11 @@
+import { SIMPLEX_LINK_SEPARATOR } from '@app/constants/simplex'
 import { SupportedSimplexRecordKey } from '@app/constants/supportedSimplexRecordKeys'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
 
 export type SimplexLinkType = 'contact' | 'channel' | 'group' | 'relay'
 
-const LINK_TYPES: Record<string, SimplexLinkType> = {
+type Scheme = 'simplex' | 'https'
+
+const LINK_TYPES: Partial<Record<string, SimplexLinkType>> = {
   a: 'contact',
   c: 'channel',
   g: 'group',
@@ -26,6 +28,27 @@ const IPV4 = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[
 const HEX_GROUP = /^[\dA-Fa-f]{1,4}$/
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const SPARE_BITS = [0, 6, 4, 2]
+
+/**
+ * Decode a `simplex.contact` / `simplex.channel` text-record value into an
+ * ordered list of SMP server URLs. The on-chain record stores the list as a
+ * single string joined by `SIMPLEX_LINK_SEPARATOR` (`;`); clients try the URLs
+ * in order, primary first. Whitespace around separators is trimmed and empty
+ * entries are dropped so trailing separators, doubled separators, and
+ * all-whitespace inputs all yield clean output.
+ *
+ * Mirrors the split helper in the SNRC REST resolver
+ * (`simplexmq/scripts/resolver/snrc-resolve.py`). The two sides MUST stay
+ * in lockstep for round-trips through the dApp ↔ resolver ↔ smp-server
+ * chain to be lossless.
+ */
+export const parseSimplexUrls = (value: string | undefined): string[] => {
+  if (!value) return []
+  return value
+    .split(SIMPLEX_LINK_SEPARATOR)
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+}
 
 const isBase64url = (text: string) => {
   const match = /^([\w-]+)(=*)$/.exec(text)
@@ -80,8 +103,8 @@ const queryParam = (pair: string): [string, string] => {
   return [urlDecode(name), urlDecode(value.join('='))]
 }
 
-const hasServer = (host: string | undefined, query: string | undefined) => {
-  if (query === undefined) return host !== undefined
+const hasServer = (scheme: Scheme, query: string | undefined) => {
+  if (query === undefined) return scheme === 'https'
   const params = query.replace(/^\?/, '').split(/[&;]/).map(queryParam)
   const param = (name: string) => params.find(([paramName]) => paramName === name)?.[1]
   const hosts = param('h')
@@ -89,29 +112,35 @@ const hasServer = (host: string | undefined, query: string | undefined) => {
   const keyHash = param('c')
   return (
     (hosts === undefined || isHostList(hosts)) &&
-    (host !== undefined || !!hosts) &&
+    (scheme === 'https' || !!hosts) &&
     (port === undefined || /^\d+$/.test(port)) &&
     (keyHash === undefined || isBase64url(keyHash))
   )
 }
 
-const baseUri = (link: string): { host: string | undefined; rest: string } | undefined => {
+const baseUri = (link: string): { scheme: Scheme; rest: string } | undefined => {
   const simplex = SIMPLEX_SCHEME.exec(link)
-  if (simplex) return { host: undefined, rest: link.slice(simplex[0].length) }
+  if (simplex) return { scheme: 'simplex', rest: link.slice(simplex[0].length) }
   if (!link.startsWith(HTTPS_SCHEME)) return undefined
-  const hostAndRest = link.slice(HTTPS_SCHEME.length)
-  const rest = afterHost(hostAndRest)
-  if (!rest?.startsWith('/')) return undefined
-  return { host: hostAndRest.slice(0, -rest.length), rest: rest.slice(1) }
+  const rest = afterHost(link.slice(HTTPS_SCHEME.length))
+  return rest?.startsWith('/') ? { scheme: 'https', rest: rest.slice(1) } : undefined
 }
 
 export const simplexLinkType = (link: string): SimplexLinkType | undefined => {
   const uri = baseUri(link)
-  const shortLink = uri && SHORT_LINK.exec(uri.rest)
-  if (!uri || !shortLink) return undefined
+  if (!uri) return undefined
+  const shortLink = SHORT_LINK.exec(uri.rest)
+  if (!shortLink) return undefined
   const [, type, key, query] = shortLink
-  return isBase64url(key) && hasServer(uri.host, query) ? LINK_TYPES[type.toLowerCase()] : undefined
+  return isBase64url(key) && hasServer(uri.scheme, query)
+    ? LINK_TYPES[type.toLowerCase()]
+    : undefined
 }
 
-export const holdsLinksOfItsType = (key: SupportedSimplexRecordKey, value: string | undefined) =>
+export const acceptsSimplexValue = (
+  key: SupportedSimplexRecordKey,
+  value: string | undefined,
+  heldValue: string | undefined,
+) =>
+  value === heldValue ||
   parseSimplexUrls(value).every((link) => simplexLinkType(link) === RECORD_LINK_TYPES[key])

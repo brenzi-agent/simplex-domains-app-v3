@@ -26,7 +26,7 @@ import { useProfile } from '@app/hooks/useProfile'
 import { useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
 import { createTransactionItem } from '@app/transaction-flow/transaction'
 import type { TransactionDialogPassthrough } from '@app/transaction-flow/types'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 import { WrappedAvatarButton } from './ProfileEditor/WrappedAvatarButton'
 

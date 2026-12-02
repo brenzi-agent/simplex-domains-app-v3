@@ -11,7 +11,7 @@ import { supportedAddresses } from '@app/constants/supportedAddresses'
 import { supportedSimplexRecordKeys } from '@app/constants/supportedSimplexRecordKeys'
 import { AvatarEditorType } from '@app/types'
 import { normalizeCoinAddress } from '@app/utils/coin'
-import { holdsLinksOfItsType } from '@app/utils/simplexLinks'
+import { acceptsSimplexValue } from '@app/utils/simplexLinks'
 import { validateAccount } from '@app/validators/validateAccount'
 import { validateCryptoAddress } from '@app/validators/validateAddress'
 import { validateContentHash } from '@app/validators/validateContentHash'
@@ -154,8 +154,7 @@ export const useProfileEditorForm = (
     if (simplexKey) {
       const heldValue = previousRecords.find(({ key }) => key === simplexKey)?.value
       return (value?: string) =>
-        value === heldValue ||
-        holdsLinksOfItsType(simplexKey, value) ||
+        acceptsSimplexValue(simplexKey, value, heldValue) ||
         t(`steps.profile.options.groups.simplex.errors.${simplexKey}`)
     }
     return () => true
