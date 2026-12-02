@@ -22,6 +22,12 @@ mockFunction(useContractAddress).mockReturnValue('0x123' as any)
 mockFunction(useSubnameRegistrarApproval).mockReturnValue({ approved: true })
 mockFunction(useValidateSubnameLabel).mockReturnValue({ valid: true, isLoading: false })
 
+window.IntersectionObserver = vi.fn().mockReturnValue({
+  observe: () => null,
+  unobserve: () => null,
+  disconnect: () => null,
+})
+
 const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
 const contact = `https://smp16.simplex.im/a#${key}`
 const group = `https://smp16.simplex.im/g#${key}`

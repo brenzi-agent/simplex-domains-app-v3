@@ -21,6 +21,12 @@ mockFunction(useProfile).mockReturnValue({
   isLoading: false,
 })
 
+window.IntersectionObserver = vi.fn().mockReturnValue({
+  observe: () => null,
+  unobserve: () => null,
+  disconnect: () => null,
+})
+
 const renderReclaim = () =>
   render(
     <ProfileReclaim
