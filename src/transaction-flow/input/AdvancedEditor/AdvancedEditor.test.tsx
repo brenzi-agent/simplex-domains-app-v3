@@ -417,6 +417,59 @@ describe('AdvancedEditor', () => {
     }
   })
 
+  describe('SimpleX links', () => {
+    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
+    const contact = `https://smp16.simplex.im/a#${key}`
+    const group = `https://smp16.simplex.im/g#${key}`
+    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+
+    const renderWithChannel = async () => {
+      mockUseProfile.mockReturnValue({
+        ...mockProfileData,
+        data: {
+          ...mockProfileData.data,
+          texts: [...mockProfileData.data.texts, { key: 'simplex.channel', value: group }],
+        },
+      })
+      render(
+        <AdvancedEditor
+          dispatch={mockDispatch}
+          onDismiss={() => {}}
+          data={{ name: 'test.simplex' }}
+        />,
+      )
+      return within(await screen.findByTestId('record-input-simplex.channel')).getByTestId(
+        'record-input-input',
+      )
+    }
+
+    it('should accept the link of another type the name holds while it is unchanged, and save another record without it', async () => {
+      expect(await renderWithChannel()).toHaveValue(group)
+      const email = within(screen.getByTestId('record-input-email')).getByTestId(
+        'record-input-input',
+      )
+      await userEvent.clear(email)
+      await userEvent.type(email, 'new@ens.domains')
+      const save = screen.getByRole('button', { name: 'action.save' })
+      await waitFor(() => expect(save).toBeEnabled())
+      await userEvent.click(save)
+      await waitFor(() => expect(mockDispatch).toHaveBeenCalled())
+      expect(screen.queryByText(channelError)).toBeNull()
+      expect(mockDispatch.mock.calls[0][0].payload[0].data.records.texts).toEqual([
+        { key: 'email', value: 'new@ens.domains' },
+      ])
+    })
+
+    it('should refuse the link once it is changed to another link of another type', async () => {
+      const channel = await renderWithChannel()
+      await userEvent.clear(channel)
+      await userEvent.type(channel, contact)
+      await userEvent.tab()
+      expect(await screen.findByText(channelError)).toBeVisible()
+      expect(screen.getByRole('button', { name: 'action.save' })).toBeDisabled()
+    })
+  })
+
   it('should allow removing abi', async () => {
     render(
       <AdvancedEditor dispatch={mockDispatch} onDismiss={() => {}} data={{ name: 'test.eth' }} />,

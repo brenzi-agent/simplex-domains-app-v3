@@ -55,6 +55,18 @@ describe('parseRegisterLink', () => {
     })
   })
 
+  it('keeps a link of another type in its field, where the profile step checks it', () => {
+    const group = 'https://smp16.simplex.im/g#Q_ghi'
+    expect(
+      parseRegisterLink(
+        `/register#name=alice.simplex&simplex.channel=${encodeURIComponent(group)}`,
+      ),
+    ).toEqual({
+      name: 'alice.simplex',
+      records: [{ key: 'simplex.channel', group: 'simplex', type: 'text', value: group }],
+    })
+  })
+
   it('keeps at most SIMPLEX_MAX_LINKS links of the allowed schemes', () => {
     const value = ['javascript:alert(1)', contact, channel].join(SIMPLEX_LINK_SEPARATOR)
     expect(

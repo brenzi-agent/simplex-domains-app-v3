@@ -42,7 +42,10 @@ export const isDirtyForRecordAtIndexCalc = (
   return currentRecord?.value !== defaultRecord.value
 }
 
-export const useProfileEditorForm = (existingRecords: ProfileRecord[]) => {
+export const useProfileEditorForm = (
+  existingRecords: ProfileRecord[],
+  previousRecords: ProfileRecord[] = [],
+) => {
   const { t } = useTranslation('register')
 
   const defaultValues = profileRecordsToProfileEditorForm(existingRecords)

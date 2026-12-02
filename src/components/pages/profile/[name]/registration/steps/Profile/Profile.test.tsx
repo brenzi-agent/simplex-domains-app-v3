@@ -1,4 +1,4 @@
-import { mockFunction, render, screen, userEvent, waitFor } from '@app/test-utils'
+import { fireEvent, mockFunction, render, screen, userEvent, waitFor } from '@app/test-utils'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAccount } from 'wagmi'
@@ -265,5 +265,53 @@ describe('Profile', () => {
     await userEvent.click(screen.getByTestId('profile-submit-button'))
     await waitFor(() => expect(mockCallback).not.toHaveBeenCalled())
     expect(screen.getByText('steps.profile.errors.reservedKey')).toBeInTheDocument()
+  })
+
+  describe('SimpleX links', () => {
+    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
+    const channel = `https://smp16.simplex.im/c#${key}`
+    const group = `https://smp16.simplex.im/g#${key}`
+    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+
+    it('should show at once the error of a link of another type from a register link, and keep Next disabled', async () => {
+      render(
+        <Profile
+          name={name}
+          registrationData={makeRegistrationData({
+            records: [{ key: 'simplex.channel', group: 'simplex', type: 'text', value: group }],
+          })}
+          callback={mockCallback}
+          resolverExists
+        />,
+      )
+      expect(screen.getByTestId('multi-url-field-simplex.channel-input-0')).toHaveValue(group)
+      expect(await screen.findByText(channelError)).toBeVisible()
+      expect(screen.getByTestId('profile-submit-button')).toBeDisabled()
+    })
+
+    it('should refuse a group link typed into the channel field, and pass a channel link on', async () => {
+      render(
+        <Profile
+          name={name}
+          registrationData={makeRegistrationData({ records: [] })}
+          callback={mockCallback}
+          resolverExists
+        />,
+      )
+      const input = screen.getByTestId('multi-url-field-simplex.channel-input-0')
+      fireEvent.change(input, { target: { value: group } })
+      expect(await screen.findByText(channelError)).toBeVisible()
+      expect(screen.getByTestId('profile-submit-button')).toBeDisabled()
+      fireEvent.change(input, { target: { value: channel } })
+      await waitFor(() => expect(screen.getByTestId('profile-submit-button')).toBeEnabled())
+      await userEvent.click(screen.getByTestId('profile-submit-button'))
+      await waitFor(() =>
+        expect(mockCallback).toHaveBeenCalledWith(
+          makeExpectedCallbackData({
+            records: [{ key: 'simplex.channel', group: 'simplex', type: 'text', value: channel }],
+          }),
+        ),
+      )
+    })
   })
 })

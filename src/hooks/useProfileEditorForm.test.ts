@@ -286,6 +286,57 @@ describe('useProfileEditorForm', () => {
     })
   })
 
+  describe('SimpleX links', () => {
+    const key = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ'
+    const contact = `https://smp16.simplex.im/a#${key}`
+    const channel = `https://smp16.simplex.im/c#${key}`
+    const group = `https://smp16.simplex.im/g#${key}`
+    const otherGroup = `https://smp17.simplex.im/g#${key}`
+    const contactRecord: ProfileRecord = { key: 'simplex.contact', group: 'simplex', type: 'text' }
+    const channelRecord: ProfileRecord = { key: 'simplex.channel', group: 'simplex', type: 'text' }
+    const contactError = 'steps.profile.options.groups.simplex.errors.simplex.contact'
+    const channelError = 'steps.profile.options.groups.simplex.errors.simplex.channel'
+
+    it('should accept links of the type of their record, and an empty value', async () => {
+      const { result } = renderHook(() => useProfileEditorForm([]))
+      expect(await result.current.validatorForRecord(contactRecord)(contact)).toBe(true)
+      expect(await result.current.validatorForRecord(contactRecord)(`${contact};${contact}`)).toBe(
+        true,
+      )
+      expect(await result.current.validatorForRecord(channelRecord)(channel)).toBe(true)
+      expect(await result.current.validatorForRecord(channelRecord)('')).toBe(true)
+    })
+
+    it('should refuse a group link, a link of the other record and any other text', async () => {
+      const { result } = renderHook(() => useProfileEditorForm([]))
+      expect(await result.current.validatorForRecord(channelRecord)(group)).toBe(channelError)
+      expect(await result.current.validatorForRecord(channelRecord)(contact)).toBe(channelError)
+      expect(await result.current.validatorForRecord(contactRecord)(channel)).toBe(contactError)
+      expect(await result.current.validatorForRecord(contactRecord)(`${contact};${group}`)).toBe(
+        contactError,
+      )
+      expect(await result.current.validatorForRecord(contactRecord)('hello')).toBe(contactError)
+    })
+
+    it('should accept the link the name holds while it is unchanged, and check any other value', async () => {
+      const previousRecords = [{ ...channelRecord, value: group }]
+      const { result } = renderHook(() => useProfileEditorForm(previousRecords, previousRecords))
+      const validate = result.current.validatorForRecord(channelRecord)
+      expect(await validate(group)).toBe(true)
+      expect(await validate(otherGroup)).toBe(channelError)
+      expect(await validate(contact)).toBe(channelError)
+      expect(await validate('')).toBe(true)
+      expect(await validate(channel)).toBe(true)
+    })
+
+    it('should check a link that the name does not hold', async () => {
+      const { result } = renderHook(() =>
+        useProfileEditorForm([{ ...channelRecord, value: group }]),
+      )
+      expect(await result.current.validatorForRecord(channelRecord)(group)).toBe(channelError)
+    })
+  })
+
   describe('removeRecordByTypeAndKey', () => {
     it('should be able to remove a address record by type and key', async () => {
       const { result } = renderHook(() => useProfileEditorForm(records))
