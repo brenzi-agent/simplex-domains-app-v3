@@ -175,7 +175,7 @@ const ProfileEditor = ({ data = {}, transactions = [], dispatch, onDismiss }: Pr
     errorForRecordAtIndex,
     isDirtyForRecordAtIndex,
     hasErrors,
-  } = useProfileEditorForm(existingRecords)
+  } = useProfileEditorForm(existingRecords, existingRecords)
 
   // Update profile records if transaction data exists
   const [isRecordsUpdated, setIsRecordsUpdated] = useState(false)
@@ -487,6 +487,7 @@ const ProfileEditor = ({ data = {}, transactions = [], dispatch, onDismiss }: Pr
                       setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                         shouldDirty: true,
                         shouldTouch: true,
+                        shouldValidate: true,
                       })
                     }}
                   />

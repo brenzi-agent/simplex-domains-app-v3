@@ -8,8 +8,10 @@ import {
 } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import { ProfileRecord, ProfileRecordGroup } from '@app/constants/profileRecordOptions'
 import { supportedAddresses } from '@app/constants/supportedAddresses'
+import { supportedSimplexRecordKeys } from '@app/constants/supportedSimplexRecordKeys'
 import { AvatarEditorType } from '@app/types'
 import { normalizeCoinAddress } from '@app/utils/coin'
+import { holdsLinksOfItsType } from '@app/utils/simplexLinks'
 import { validateAccount } from '@app/validators/validateAccount'
 import { validateCryptoAddress } from '@app/validators/validateAddress'
 import { validateContentHash } from '@app/validators/validateContentHash'
@@ -148,6 +150,14 @@ export const useProfileEditorForm = (
         if (!isValid) return t('steps.profile.errors.invalidValue') as string
         return true
       }
+    const simplexKey = supportedSimplexRecordKeys.find((key) => key === record.key)
+    if (simplexKey) {
+      const heldValue = previousRecords.find(({ key }) => key === simplexKey)?.value
+      return (value?: string) =>
+        value === heldValue ||
+        holdsLinksOfItsType(simplexKey, value) ||
+        t(`steps.profile.options.groups.simplex.errors.${simplexKey}`)
+    }
     return () => true
   }
 
@@ -166,6 +176,11 @@ export const useProfileEditorForm = (
   } = useFieldArray({
     control,
     name: 'records',
+  })
+
+  records.forEach((record, index) => {
+    if (record.group === 'simplex')
+      register(`records.${index}.value`, { validate: validatorForRecord(record) })
   })
 
   const isDirtyForRecordAtIndex = (index: number) => {

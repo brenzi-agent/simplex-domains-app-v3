@@ -174,6 +174,10 @@ const Profile = ({ name, callback, registrationData, resolverExists }: Props) =>
   const [headerSrc, setHeaderSrc] = useState<string | undefined>()
 
   useEffect(() => {
+    trigger()
+  }, [trigger])
+
+  useEffect(() => {
     const avatarStorage = localStorage.getItem(`avatar-src-${name}`)
     if (avatarStorage) setAvatarSrc(avatarStorage)
     const headerStorage = localStorage.getItem(`header-src-${name}`)
@@ -381,6 +385,7 @@ const Profile = ({ name, callback, registrationData, resolverExists }: Props) =>
                     setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                       shouldDirty: true,
                       shouldTouch: true,
+                      shouldValidate: true,
                     })
                   }}
                 />

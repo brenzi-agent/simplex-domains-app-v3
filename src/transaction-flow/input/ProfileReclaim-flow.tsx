@@ -90,7 +90,8 @@ const ProfileReclaim = ({ data: { name, label, parent }, dispatch, onDismiss }: 
     validatorForRecord,
     errorForRecordAtIndex,
     isDirtyForRecordAtIndex,
-  } = useProfileEditorForm(existingRecords)
+    hasErrors,
+  } = useProfileEditorForm(existingRecords, existingRecords)
   const handleSubmit = () => {
     const profileRecords = stripEmptySimplexRecords(profileEditorFormToProfileRecords(getValues()))
     const payload = [
@@ -186,6 +187,7 @@ const ProfileReclaim = ({ data: { name, label, parent }, dispatch, onDismiss }: 
                         setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                           shouldDirty: true,
                           shouldTouch: true,
+                          shouldValidate: true,
                         })
                       }}
                     />
@@ -227,7 +229,11 @@ const ProfileReclaim = ({ data: { name, label, parent }, dispatch, onDismiss }: 
                 </Button>
               }
               trailing={
-                <Button data-testid="reclaim-profile-next" onClick={handleSubmit}>
+                <Button
+                  data-testid="reclaim-profile-next"
+                  onClick={handleSubmit}
+                  disabled={hasErrors}
+                >
                   {isDirty
                     ? t('action.next', { ns: 'common' })
                     : t('action.skip', { ns: 'common' })}
