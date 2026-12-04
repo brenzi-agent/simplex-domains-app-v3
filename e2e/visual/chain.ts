@@ -244,6 +244,7 @@ export const register = async (label: string, owner: User) => {
     }),
   )
   await setPublicSalesOpen(false)
+  await advance(DISPUTE_DAYS * ONE_DAY)
 }
 
 export const setAllowance = async (registrar: User, dollars: number) =>

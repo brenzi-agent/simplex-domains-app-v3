@@ -104,6 +104,10 @@ test('registration on the payable path under the general terms', async ({ page, 
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByText('SimpleX general terms', { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, 'freshname', 'general')
+
+  await app.goto(`/freshname.${TLD}?tab=ownership`)
+  await expect(page.getByTestId('expiry-panel-dispute-period')).toBeVisible()
+  await matchScreen(page, 'general-ownership.png')
 })
 
 test('registration on the payable path under the community terms', async ({ page, app }) => {

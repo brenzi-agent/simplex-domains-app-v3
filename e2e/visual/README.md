@@ -30,6 +30,7 @@ The workflow Visual runs on pull requests and on pushes to `simplex`. Before a p
 | mainnet settings | ETH/USD 1696.64538978, public sales closed, the general terms link of mainnet, the reserved and community names set on mainnet at the block in `chain/source.json` and those of `deploy-local.mjs`; a test opens sales when it needs them |
 | community terms | the names conditions at an earlier commit of simplex-chat, so that an acceptance of the general terms differs from one of the community terms; on mainnet both links are equal |
 | block time | previous block + 1 s |
+| names a test registers through RPC | on the payable path, then the chain is moved past their dispute period of 14 days; from a registrar allowance, with a dispute period of 14 days |
 | browser clock | fixed at the time of the latest block, set at each page load, before a screen of the commitment wait and after the wait |
 | registration secret | random; `owner-typed-data.json` holds `<random>` for its commitment, and the test reads the commitment on chain |
 | pointer and scroll | the pointer at (0, 0), the page and a dialog's body at their top and the elements of a dialog other than text fields at their left edge before each screenshot, as the scroll into view before a click can move a dialog's content sideways; behind an open dialog, which fixes the page at its scroll position, the page is moved to its top |
