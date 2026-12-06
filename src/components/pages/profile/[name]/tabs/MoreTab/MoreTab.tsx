@@ -28,6 +28,7 @@ type Props = {
 }
 
 const SHOW_TOKEN = false
+const SHOW_PRIMARY_NAME = false
 
 const MoreTab = ({ name, nameDetails, abilities }: Props) => {
   const { isWrapped, isCachedData, profile } = nameDetails
@@ -35,7 +36,9 @@ const MoreTab = ({ name, nameDetails, abilities }: Props) => {
   return (
     <MoreContainer>
       {SHOW_TOKEN && <Token isWrapped={isWrapped} name={name} />}
-      {['mainnet', 'sepolia'].includes(getNetworkFromUrl() || '') && <PrimaryName name={name} />}
+      {SHOW_PRIMARY_NAME && ['mainnet', 'sepolia'].includes(getNetworkFromUrl() || '') && (
+        <PrimaryName name={name} />
+      )}
       <Resolver
         name={name}
         canEdit={abilities.canEdit}
