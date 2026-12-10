@@ -550,7 +550,7 @@ function AdminPanel() {
                 value={reserveName}
                 onChange={(e) => setReserveName(e.target.value)}
                 placeholder="one name per line — submitted in a single tx"
-                description="Newline or comma separated. Up to 200 names per tx fit under the per-transaction gas cap. A name that is registered or in grace is skipped, unless it is a community name."
+                description="Newline or comma separated, up to 200 per tx. Skips registered non-community names."
                 error={reserveNameError}
               />
               <Select
