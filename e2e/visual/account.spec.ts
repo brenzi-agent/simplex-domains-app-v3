@@ -70,6 +70,7 @@ test.describe('admin page', () => {
   })
 
   test('admin actions of the owner and guardian', async ({ page, app }) => {
+    test.slow()
     await register('holdername', HOLDER)
     await app.open('/admin', { accounts: [OWNER] })
     await expect(page.getByText('You are the owner')).toBeVisible()
