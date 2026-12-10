@@ -70,6 +70,7 @@ test.describe('admin page', () => {
   })
 
   test('admin actions of the owner and guardian', async ({ page, app }) => {
+    await register('holdername', HOLDER)
     await app.open('/admin', { accounts: [OWNER] })
     await expect(page.getByText('You are the owner')).toBeVisible()
 
@@ -79,10 +80,14 @@ test.describe('admin page', () => {
     await settled(page)
     await matchScreen(page, 'admin-min-length-set.png')
 
-    await page.getByLabel('Reserve name(s)', { exact: true }).fill('brandname')
+    await page.getByLabel('Reserve name(s)', { exact: true }).fill('brandname, holdername')
     await page.getByRole('button', { name: 'Reserve', exact: true }).click()
-    await expect.poll(() => reservationOf('brandname')).toBe(REASONS.indexOf('Trademark'))
-    await settled(page)
+    await expect(
+      page.getByText('addReservedNames confirmed; skipped (registered or in grace): holdername'),
+    ).toBeVisible()
+    expect(await reservationOf('brandname')).toBe(REASONS.indexOf('Trademark'))
+    expect(await reservationOf('holdername')).toBe(REASONS.indexOf('None'))
+    await matchScreen(page, 'admin-reserve-skipped.png')
     await page.getByLabel('Unreserve name(s)', { exact: true }).fill('simplex-chat')
     await page.getByRole('button', { name: 'Unreserve', exact: true }).click()
     await expect.poll(() => reservationOf('simplex-chat')).toBe(REASONS.indexOf('None'))
