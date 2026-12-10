@@ -80,12 +80,16 @@ test.describe('admin page', () => {
     await settled(page)
     await matchScreen(page, 'admin-min-length-set.png')
 
-    await page.getByLabel('Reserve name(s)', { exact: true }).fill('brandname, holdername')
+    await page.getByLabel('Reserve name(s)', { exact: true }).fill('brandname')
+    await page.getByRole('button', { name: 'Reserve', exact: true }).click()
+    await expect.poll(() => reservationOf('brandname')).toBe(REASONS.indexOf('Trademark'))
+    await settled(page)
+    await expect(page.getByText(/^addReservedNames confirmed; skipped/)).toHaveCount(0)
+    await page.getByLabel('Reserve name(s)', { exact: true }).fill('holdername')
     await page.getByRole('button', { name: 'Reserve', exact: true }).click()
     await expect(
       page.getByText('addReservedNames confirmed; skipped (registered or in grace): holdername'),
     ).toBeVisible()
-    expect(await reservationOf('brandname')).toBe(REASONS.indexOf('Trademark'))
     expect(await reservationOf('holdername')).toBe(REASONS.indexOf('None'))
     await matchScreen(page, 'admin-reserve-skipped.png')
     await page.getByLabel('Unreserve name(s)', { exact: true }).fill('simplex-chat')

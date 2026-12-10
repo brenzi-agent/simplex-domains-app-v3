@@ -183,7 +183,7 @@ test('claiming a name in its dispute period', async ({ page, app }) => {
   await matchScreen(page, 'dispute-claimed-ownership.png')
 })
 
-test('claiming a name without a dispute period', async ({ page, app }) => {
+test('claiming a name after its dispute period', async ({ page, app }) => {
   const label = 'claimedname'
   await register(label, HOLDER)
   await advancePastDisputePeriod(label)
