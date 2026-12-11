@@ -46,6 +46,7 @@ import { useNftGateStatus } from '@app/hooks/useNftGateStatus'
 import { useRegistrarAllowance } from '@app/hooks/useRegistrarAllowance'
 import { useReservedStatus } from '@app/hooks/useReservedStatus'
 import { useTermsAcceptance } from '@app/hooks/useTermsAcceptance'
+import { useTestParameters } from '@app/hooks/useTestParameters'
 import { useBreakpoint } from '@app/utils/BreakpointProvider'
 import { Terms } from '@app/utils/snrcNameTerms'
 
@@ -639,7 +640,9 @@ const Pricing = ({
   const { isReserved, loaded: reservedLoaded } = useReservedStatus({ name })
   const terms = useNameTerms({ name })
   const acceptance = useTermsAcceptance(terms, registrationData.terms)
-  const { minCharLength, publicSalesOpen } = useControllerLimits()
+  const testParameters = useTestParameters()
+  const { minCharLength, publicSalesOpen: salesOpenOnChain } = useControllerLimits()
+  const publicSalesOpen = testParameters.salesOpen || salesOpenOnChain
   const labelLen = name ? name.split('.')[0].length : 0
   // minCharLength is only enforced on top-level register(); subname creation
   // bypasses the controller, so the UI gate must too.
@@ -670,7 +673,7 @@ const Pricing = ({
       : undefined
   const nameCheck = useNameCheck({
     name,
-    owner: credit?.owner ?? address,
+    owner: testParameters.owner ?? credit?.owner ?? address,
     enabled:
       !!address &&
       !registrationData.started &&
