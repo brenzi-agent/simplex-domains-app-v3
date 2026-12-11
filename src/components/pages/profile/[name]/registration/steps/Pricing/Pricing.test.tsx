@@ -14,6 +14,7 @@ import { useNameCheck } from '@app/hooks/useNameCheck'
 import { useNameTerms } from '@app/hooks/useNameTerms'
 import { useNftGateStatus } from '@app/hooks/useNftGateStatus'
 import { useReservedStatus } from '@app/hooks/useReservedStatus'
+import { useTestParameters } from '@app/hooks/useTestParameters'
 import { yearsToSeconds } from '@app/utils/utils'
 
 import { PaymentMethod, RegistrationReducerDataItem } from '../../types'
@@ -29,6 +30,7 @@ vi.mock('@app/hooks/useNameCheck')
 vi.mock('@app/hooks/useNameTerms')
 vi.mock('@app/hooks/useNftGateStatus')
 vi.mock('@app/hooks/useReservedStatus')
+vi.mock('@app/hooks/useTestParameters')
 vi.mock('@app/components/@molecules/ConnectButton/ConnectButton', () => ({
   ConnectButton: () => <div data-testid="connect-button" />,
 }))
@@ -77,6 +79,7 @@ const mockUseNameCheck = mockFunction(useNameCheck)
 const mockUseNameTerms = mockFunction(useNameTerms)
 const mockUseNftGateStatus = mockFunction(useNftGateStatus)
 const mockUseReservedStatus = mockFunction(useReservedStatus)
+const mockUseTestParameters = mockFunction(useTestParameters)
 
 describe('ActionButton', () => {
   const baseMockData: ActionButtonProps = {
@@ -191,6 +194,7 @@ describe('Pricing', () => {
     mockUseNameCheck.mockReturnValue({ status: 'available', retry: vi.fn() })
     mockUseNftGateStatus.mockReturnValue({ required: false, hasNft: undefined, loaded: true })
     mockUseReservedStatus.mockReturnValue({ isReserved: false, loaded: true })
+    mockUseTestParameters.mockReturnValue({ salesOpen: false })
     mockUseNameTerms.mockReturnValue({
       required: false,
       kind: undefined,
@@ -431,6 +435,14 @@ describe('Pricing', () => {
     mockUseControllerLimits.mockReturnValue({ publicSalesOpen: false })
     render(<Pricing {...makeProps()} />)
     expectNameCheck(false)
+  })
+
+  it('should check the owner of the test parameters while public sales are closed', () => {
+    mockUseControllerLimits.mockReturnValue({ minCharLength: 6, publicSalesOpen: false })
+    mockUseTestParameters.mockReturnValue({ salesOpen: true, owner: temporaryOwner })
+    render(<Pricing {...makeProps()} />)
+    expect(screen.queryByTestId('public-sales-closed')).not.toBeInTheDocument()
+    expectNameCheck(true, temporaryOwner)
   })
 
   it('should not go on while the listing or the terms cannot be read', () => {
