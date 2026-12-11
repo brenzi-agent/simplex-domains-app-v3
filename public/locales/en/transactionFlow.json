@@ -226,21 +226,21 @@
       }
     },
     "offerName": {
-      "title": "Offer {{name}}",
-      "description": "The recipient takes {{name}} by claiming it on its page. Until then it stays yours, and you can withdraw the offer.",
-      "contract": "This is a contract. Once it takes the name, it can pass the name on only by offering it; otherwise the name stays with it until it lapses.",
-      "failed": "The current offer or the recipient's account could not be read, so the name cannot be offered now.",
-      "replaces": "This replaces your offer to {{recipient}}.",
-      "relayed": "Your wallet asks {{holder}} to sign this offer, then sends it from the selected account, which pays its network fee.",
-      "recipient": "Who should receive this name? Enter their SNRC name or Ethereum address."
+      "title": "Move {{name}} to another wallet",
+      "description": "The other wallet takes control of {{name}} by confirming the move on the name's page. Until then your key controls it, and you can cancel the move.",
+      "contract": "This is a contract. Once it confirms the move, it can move the name on only by starting a new move; otherwise it controls the name until the name lapses.",
+      "failed": "The current move or the other wallet could not be read, so the name cannot be moved now.",
+      "replaces": "This replaces your pending move to {{recipient}}.",
+      "relayed": "Your wallet asks {{holder}} to sign this move, then sends it from the selected account, which pays its network fee.",
+      "recipient": "Which wallet should this name move to? Enter its SNRC name or Ethereum address."
     },
     "claimName": {
-      "title": "Claim {{name}}",
-      "offeredBy": "Offered by",
-      "description": "Claiming makes {{name}} yours. Everything listed below stays under it after the claim.",
-      "notOffered": "This name is not offered to the connected wallet.",
-      "offerFailed": "The offer for this name could not be read, so it cannot be claimed now.",
-      "failed": "The records and subnames of this name could not be read, so it cannot be claimed now.",
+      "title": "Confirm the move of {{name}}",
+      "offeredBy": "Moving from",
+      "description": "Once you confirm, {{name}} is controlled by your key. Everything listed below stays under it after the move.",
+      "notOffered": "This name is not being moved to the connected wallet.",
+      "offerFailed": "The move of this name could not be read, so it cannot be confirmed now.",
+      "failed": "The records and subnames of this name could not be read, so the move cannot be confirmed now.",
       "resolver": "It points at a resolver ({{resolver}}) that is not a default one, so its records, and those of any name below it without a resolver of its own, may differ from what is shown here.",
       "records": "Records",
       "notInEffect": "Stored on the default resolver {{resolver}}; it takes effect when this node points at that resolver.",
@@ -249,30 +249,27 @@
       "unreadable": "The records on this resolver could not be read.",
       "subnodes": "Subnames",
       "none": "None",
-      "registrar": "Subnode {{node}}, owned by the subname registrar but not shown by name: it, or a node above it, is not a live subname with a label this app accepts",
-      "untracked": "Untracked subnode {{node}}, owned by {{owner}}",
-      "ownerless": "Ownerless subnode {{node}}",
-      "untrackedWarning": "Some subnodes may not be controlled through the name. They remain under it after you claim it; whoever owns one, or a node above it, may still change it, and this app may be unable to remove them.",
-      "incomplete": "This name has more subnodes than this app can check. Only those listed were checked; the others stay under the name after you claim it.",
-      "afterwards": "Subnames stay after the claim; delete the ones you don't want from the Subnames tab.",
+      "registrar": "Subnode {{node}}, controlled by the subname registrar but not shown by name: it, or a node above it, is not a live subname with a label this app accepts",
+      "untracked": "Untracked subnode {{node}}, controlled by {{owner}}",
+      "ownerless": "Subnode {{node}} that no wallet controls",
+      "untrackedWarning": "Some subnodes may not be controlled through the name. They remain under it after you confirm the move; whoever controls one, or a node above it, may still change it, and this app may be unable to remove them.",
+      "incomplete": "This name has more subnodes than this app can check. Only those listed were checked; the others stay under the name after you confirm the move.",
+      "afterwards": "Subnames stay after the move; delete the ones you don't want from the Subnames tab.",
       "clearRecords": {
         "title": "Clear records",
-        "description": "After the claim, remove every record the name holds on its resolver. This costs additional gas."
+        "description": "After the move, remove every record the name holds on its resolver. This costs additional gas."
       },
-      "acknowledge": "I accept that the records and subnames listed above stay with the name after I claim it.",
-      "acceptIncomplete": "I accept the subnodes this app could not check.",
-      "disputePeriod": "Until {{date}}, the registration of {{name}} can be ended if a payment for it is disputed, reversed or refunded in full. If it is ended, you lose the name, and anyone can register it.",
-      "acknowledgeDispute": "I accept that I lose this name if its registration is ended before its dispute period ends.",
-      "disputeFailed": "The dispute period of this name could not be read, so it cannot be claimed now."
+      "acknowledge": "I accept that the records and subnames listed above stay with the name after I confirm the move.",
+      "acceptIncomplete": "I accept the subnodes this app could not check."
     },
     "extendNames": {
       "title_one": "Extend {{name}}",
       "title_other": "Extend {{count}} Names",
       "ownershipWarning": {
-        "title_one": "You do not own {{name}}",
-        "title_other": "You do not own all these names",
-        "description_one": "Extending this name will extend the current owner's registration length. This will not give you ownership of it.",
-        "description_other": "Extending these names will extend the current owner's registration length. This will not give you ownership if you are not already the owner."
+        "title_one": "Your wallet does not control {{name}}",
+        "title_other": "Your wallet does not control all these names",
+        "description_one": "Extending this name will extend the registration length for the address that controls it. This will not give your wallet control of it.",
+        "description_other": "Extending these names will extend the registration length for the addresses that control them. This will not give your wallet control of a name it does not control already."
       },
       "invoice": {
         "extension": "{{time}} extension",
@@ -283,15 +280,15 @@
       "gasLimitError": "Not enough ETH in wallet",
       "reserved_one": "{{names}} is reserved and cannot be renewed.",
       "reserved_other": "{{names}} are reserved and cannot be renewed.",
-      "tooEarly": "A name can be paid up at most three years ahead. This one can be extended by a year from {{date}}.",
-      "disputePeriod": "This name can't be extended before its dispute period ends on {{date}}.",
-      "disputeFailed": "The dispute period of this name could not be read, so it can't be extended now.",
+      "tooEarly": "A name can expire at most three years ahead. This one can be extended by a year from {{date}}.",
+      "extendableFrom": "This name can be extended from {{date}}.",
+      "extendableFromFailed": "The date from which this name can be extended could not be read, so it can't be extended now.",
       "errors": {
-        "notHolder": "Only the wallet that holds this name can extend it.",
+        "notHolder": "Only the wallet that controls this name can extend it.",
         "termsMismatch": "The terms changed. Review them and try again.",
         "expiryMismatch": "The name's expiry changed. Open Extend again.",
         "termsNotAccepted": "Accept the terms to extend this name.",
-        "disputePeriodNotOver": "The dispute period of this name has not ended yet. Try again later."
+        "notExtendableYet": "This name can't be extended yet. Try again later."
       }
     },
     "transferProfile": {
@@ -307,8 +304,8 @@
           "subtitle2": "Make sure you are confident using this feature before proceeding. <infoLink>Learn more about permissions</infoLink>"
         },
         "revokePCC": {
-          "title": "Give up ownership",
-          "subtitle": "This will give ownership of this name to the manager ({{account}}). Unless you are also the manager, you will no longer be able to make changes to this name."
+          "title": "Give up control",
+          "subtitle": "This will give control of this name to the manager ({{account}}). Unless you are also the manager, you will no longer be able to make changes to this name."
         },
         "grantExtendExpiry": {
           "title": "Change permissions",
@@ -332,7 +329,7 @@
         },
         "revokeAdditional": {
           "title": "Revoke permissions",
-          "subtitle": "Would you like to revoke permissions on this name before giving up ownership? This can only be done now.",
+          "subtitle": "Would you like to revoke permissions on this name before giving up control? This can only be done now.",
           "action": {
             "title": "Revoke additional permissions",
             "description": "Unless you are also the manager, you will not be able to revoke additional permissions after this."
@@ -430,7 +427,7 @@
               "label": "Name",
               "expires": "Expires {{date}}"
             },
-            "recipient": "Recipient",
+            "recipient": "Wallet",
             "options": {
               "label": "Options",
               "title": "Reset profile",
@@ -450,7 +447,7 @@
         },
         "confirmation": {
           "title": "Sending name",
-          "description": "Sending this name transfers ownership to the recipient, giving them your control.",
+          "description": "Sending this name gives control of it to the other wallet.",
           "warning": "You will lose the ability to modify, receive payments, or use it as your primary name.",
           "learnMore": "Learn about sending names"
         }
@@ -474,7 +471,7 @@
     "extendNames": {
       "actionValue": "Extend registration",
       "costValue": "{{value}} + fees",
-      "warning": "Extending this name will not give you ownership of it",
+      "warning": "Extending this name will not give your wallet control of it",
       "newExpiry": "New expiry: {{date}}"
     },
     "deleteSubname": {

@@ -16,6 +16,7 @@
     "update": "Atualizar",
     "learnMore": "Saiba mais",
     "send": "Enviar",
+    "move": "Mover",
     "next": "Próximo",
     "add": "Adicionar",
     "set": "Definir",
@@ -110,8 +111,8 @@
     "registrant": "Registrante",
     "controller": "Controlador",
     "dnsOwner": "Proprietário DNS",
-    "owner": "Proprietário",
-    "notOwned": "Sem proprietário",
+    "owner": "Carteira",
+    "notOwned": "Não registrado",
     "manager": "Administrador",
     "all": "Todos os Nomes",
     "copy": "Copiar nome",
@@ -149,7 +150,7 @@
     "send": "Enviar",
     "transfer": "Transferir",
     "sendManager": "Enviar Administrador",
-    "sendOwner": "Enviar Proprietário",
+    "sendOwner": "Enviar controle",
     "renew": "Renovar {{name}}"
   },
   "address": {
@@ -353,14 +354,14 @@
       "gracePeriod": "Período de renovação",
       "premium": "Premium temporário",
       "available": "Disponível",
-      "notOwned": "Sem proprietário",
+      "notOwned": "Não registrado",
       "notImported": "Não importado",
       "short": "Muito curto",
       "default": "Inválido",
       "invalid": "Inválido",
       "unsupportedTLD": "Não suportado",
       "imported": "Importado",
-      "owned": "Proprietário",
+      "owned": "Registrado",
       "offChain": "Ver"
     }
   },
@@ -375,16 +376,16 @@
   },
   "roles": {
     "owner": {
-      "title": "proprietário",
-      "description": "O endereço que possui este nome."
+      "title": "controla o nome",
+      "description": "O endereço que controla este nome."
     },
     "dns-owner": {
       "title": "proprietário DNS",
       "description": "O endereço que possui este nome."
     },
     "parent-owner": {
-      "title": "proprietário pai",
-      "description": "O endereço que possui o pai deste nome."
+      "title": "controla o nome pai",
+      "description": "O endereço que controla o pai deste nome."
     },
     "manager": {
       "title": "administrador",
@@ -414,7 +415,7 @@
   "verificationErrorDialog": {
     "title": "Falha na verificação",
     "resolverRequired": "É necessário um resolver válido para completar o fluxo de verificação",
-    "ownerNotManager": "Você deve estar conectado como Administrador deste nome para definir o registro de verificação. Você pode ver e atualizar o Administrador na aba Propriedade.",
+    "ownerNotManager": "Você deve estar conectado como Administrador deste nome para definir o registro de verificação. Você pode ver e atualizar o Administrador na aba Registro do nome.",
     "wrongAccount": "Você deve estar conectado como <strong>{{nameOrAddress}}</strong> para definir o registro de verificação.",
     "default": "Não foi possível verificar sua conta. Por favor, retorne ao Dentity e tente novamente."
   }

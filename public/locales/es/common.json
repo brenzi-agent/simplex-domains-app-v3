@@ -16,6 +16,7 @@
     "update": "Actualizar",
     "learnMore": "Más información",
     "send": "Enviar",
+    "move": "Mover",
     "next": "Siguiente",
     "add": "Agregar",
     "set": "Establecer",
@@ -110,8 +111,8 @@
     "registrant": "Titular del registro",
     "controller": "Controlador",
     "dnsOwner": "Propietario DNS",
-    "owner": "Propietario",
-    "notOwned": "Sin propietario",
+    "owner": "Billetera",
+    "notOwned": "No registrado",
     "manager": "Administrador",
     "all": "Todos los Nombres",
     "copy": "Copiar nombre",
@@ -149,7 +150,7 @@
     "send": "Enviar",
     "transfer": "Transferir",
     "sendManager": "Enviar Administrador",
-    "sendOwner": "Enviar Propietario",
+    "sendOwner": "Enviar control",
     "renew": "Renovar {{name}}"
   },
   "address": {
@@ -353,14 +354,14 @@
       "gracePeriod": "Periodo de gracia",
       "premium": "Premium temporal",
       "available": "Disponible",
-      "notOwned": "Sin propietario",
+      "notOwned": "No registrado",
       "notImported": "No importado",
       "short": "Demasiado corto",
       "default": "Inválido",
       "invalid": "Inválido",
       "unsupportedTLD": "No compatible",
       "imported": "Importado",
-      "owned": "Propietario",
+      "owned": "Registrado",
       "offChain": "Ver"
     }
   },
@@ -375,16 +376,16 @@
   },
   "roles": {
     "owner": {
-      "title": "propietario",
-      "description": "La dirección que posee este nombre."
+      "title": "controla el nombre",
+      "description": "La dirección que controla este nombre."
     },
     "dns-owner": {
       "title": "propietario DNS",
       "description": "La dirección que posee este nombre."
     },
     "parent-owner": {
-      "title": "propietario del padre",
-      "description": "La dirección que posee el padre de este nombre."
+      "title": "controla el nombre padre",
+      "description": "La dirección que controla al padre de este nombre."
     },
     "manager": {
       "title": "administrador",
@@ -414,7 +415,7 @@
   "verificationErrorDialog": {
     "title": "Falló la verificación",
     "resolverRequired": "Se requiere un resolver válido para completar el flujo de verificación",
-    "ownerNotManager": "Debes estar conectado como Administrador de este nombre para establecer el registro de verificación. Puedes ver y actualizar el Administrador en la pestaña Propiedad.",
+    "ownerNotManager": "Debes estar conectado como Administrador de este nombre para establecer el registro de verificación. Puedes ver y actualizar el Administrador en la pestaña Registro del nombre.",
     "wrongAccount": "Debes estar conectado como <strong>{{nameOrAddress}}</strong> para establecer el registro de verificación.",
     "default": "No pudimos verificar tu cuenta. Por favor, regresa a Dentity e inténtalo de nuevo."
   },

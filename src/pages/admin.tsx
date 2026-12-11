@@ -592,8 +592,8 @@ function AdminPanel() {
             <Section>
               <Typography fontVariant="largeBold">General Terms</Typography>
               <Typography fontVariant="small">
-                A name that is not listed can be registered, received or renewed only by someone who
-                accepts the current general terms.
+                A name that is not listed can be registered, renewed or moved to a wallet only if that
+                wallet accepts the current general terms.
               </Typography>
               <TermsSettings
                 terms={onChainTerms?.general}
@@ -608,7 +608,7 @@ function AdminPanel() {
             <Section>
               <Typography fontVariant="largeBold">Community Names</Typography>
               <Typography fontVariant="small">
-                A listed name can be registered, received or renewed only by someone who accepts the
+                A listed name can be registered, renewed or moved to a wallet only if that wallet accepts the
                 current community terms. Names that are registered or in grace are skipped.
               </Typography>
               <Row>
@@ -669,7 +669,7 @@ function AdminPanel() {
                 error={regLabelError}
               />
               <Input
-                label="Owner address"
+                label="Register to"
                 value={regOwner}
                 onChange={(e) => setRegOwner(e.target.value)}
                 placeholder="0x..."

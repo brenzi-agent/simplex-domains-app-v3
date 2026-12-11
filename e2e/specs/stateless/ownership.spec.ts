@@ -44,7 +44,7 @@ test.describe('Send name', () => {
     await sendNameModal.confirmButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -94,7 +94,7 @@ test.describe('Send name', () => {
     await sendNameModal.confirmButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -185,7 +185,7 @@ test.describe('Send name', () => {
     await sendNameModal.confirmButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('manager')
@@ -254,7 +254,7 @@ test.describe('Send name', () => {
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('controls name')
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record')
   })
 
@@ -389,7 +389,7 @@ test.describe('Send name', () => {
       timeout: 15000,
     })
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('Parent owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('controls parent')
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record')
   })
 
@@ -459,7 +459,7 @@ test.describe('Send name', () => {
       timeout: 15000,
     })
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('Parent owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls parent')
     await expect(ownershipPage.roleRow('0x42D63ae25990889E35F215bC95884039Ba354115')).toContainText(
       'ETH record',
     )
@@ -534,7 +534,7 @@ test.describe('Send name', () => {
       timeout: 15000,
     })
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('Parent owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('controls parent')
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record')
 
     await profilePage.goto(subname)
@@ -612,7 +612,7 @@ test.describe('Send name', () => {
     await sendNameModal.confirmButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('manager')
@@ -716,7 +716,7 @@ test.describe('Edit roles: Happy ', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name')
   })
 
   test('Should allow owner to change manager if they are not the manager', async ({
@@ -779,7 +779,7 @@ test.describe('Edit roles: Happy ', () => {
     await editRolesModal.saveButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -1083,7 +1083,7 @@ test.describe('Edit roles: Wrapped subname with PCC burned', () => {
     await editRolesModal.saveButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name')
   })
 })
 
@@ -1113,7 +1113,7 @@ test.describe('Edit roles: Wrapped name', () => {
     await editRolesModal.saveButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name')
   })
 })
 
@@ -1142,7 +1142,7 @@ test.describe('Extend name', () => {
     await ownershipPage.extendButton.click()
 
     await test.step('should show ownership warning', async () => {
-      await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+      await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
       await page.getByRole('button', { name: 'I understand' }).click()
     })
     await test.step('should show the correct price data', async () => {
@@ -1207,6 +1207,6 @@ test.describe('Sync manager', () => {
 
     await transactionModal.autoComplete()
     await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('manager')
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls name')
   })
 })

@@ -16,6 +16,7 @@
     "update": "更新",
     "learnMore": "了解更多",
     "send": "发送",
+    "move": "转移",
     "next": "下一步",
     "add": "添加",
     "set": "设置",
@@ -110,8 +111,8 @@
     "registrant": "注册人",
     "controller": "管理员",
     "dnsOwner": "DNS 所有者",
-    "owner": "所有者",
-    "notOwned": "未被持有",
+    "owner": "钱包",
+    "notOwned": "未注册",
     "manager": "管理员",
     "all": "所有名称",
     "copy": "复制名称",
@@ -149,7 +150,7 @@
     "send": "发送",
     "transfer": "转移",
     "sendManager": "发送管理权",
-    "sendOwner": "发送所有权",
+    "sendOwner": "发送控制权",
     "renew": "为 {{name}} 续期"
   },
   "address": {
@@ -353,14 +354,14 @@
       "gracePeriod": "宽限期",
       "premium": "临时溢价期",
       "available": "可注册",
-      "notOwned": "未被持有",
+      "notOwned": "未注册",
       "notImported": "未导入",
       "short": "太短",
       "default": "无效",
       "invalid": "无效",
       "unsupportedTLD": "不支持",
       "imported": "已导入",
-      "owned": "已被持有",
+      "owned": "已注册",
       "offChain": "查看"
     }
   },
@@ -375,16 +376,16 @@
   },
   "roles": {
     "owner": {
-      "title": "所有者",
-      "description": "拥有这个名字的地址。"
+      "title": "控制该名称",
+      "description": "控制此名称的地址。"
     },
     "dns-owner": {
       "title": "DNS 所有者",
       "description": "拥有这个名字的地址。"
     },
     "parent-owner": {
-      "title": "父级所有者",
-      "description": "拥有该名称父节点的地址。"
+      "title": "控制父名称",
+      "description": "控制此名称父名称的地址。"
     },
     "manager": {
       "title": "管理员",
@@ -414,7 +415,7 @@
   "verificationErrorDialog": {
     "title": "验证失败",
     "resolverRequired": "需要一个有效的解析器来完成验证过程",
-    "ownerNotManager": "您必须以该名称的管理员连接才能设置验证记录。您可以在所有权选项卡下查看和更新管理员。",
+    "ownerNotManager": "您必须以该名称的管理员连接才能设置验证记录。您可以在“注册”选项卡下查看和更新管理员。",
     "wrongAccount": "您必须以 <strong>{{ nameOrAddress }}</strong> 的身份连接才能设置验证记录。",
     "default": "我们无法验证您的账户。请返回 Dentity 重试。"
   }

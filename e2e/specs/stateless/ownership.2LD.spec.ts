@@ -48,7 +48,7 @@ test.describe('Unwrapped 2LD - Owner and Manager', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -105,7 +105,7 @@ test.describe('Unwrapped 2LD - Owner and Manager', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -189,7 +189,7 @@ test.describe('Unwrapped 2LD - Owner Only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -215,7 +215,7 @@ test.describe('Unwrapped 2LD - Owner Only', () => {
 
     await transactionModal.autoComplete()
     await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('manager')
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls name')
   })
 
   test('Edit Roles', async ({ login, accounts, makeName, makePageObject }) => {
@@ -246,7 +246,7 @@ test.describe('Unwrapped 2LD - Owner Only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager')
@@ -337,7 +337,7 @@ test.describe('Unwrapped 2LD - Manager Only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user2'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
@@ -424,7 +424,7 @@ test.describe('Wrapped and Emancipated 2LD - Owner', () => {
     await sendNameModal.confirmButton.click()
 
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('manager')
@@ -469,7 +469,7 @@ test.describe('Wrapped and Emancipated 2LD - Owner', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record', {
@@ -589,7 +589,7 @@ test.describe('Grace Period Unwrapped 2LD', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls name', {
       timeout: 15000,
     })
     await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('manager')
@@ -699,10 +699,10 @@ test.describe('Grace Period Wrapped 2LD', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('owner', {
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls name', {
       timeout: 15000,
     })
-    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('owner')
+    await expect(ownershipPage.roleRow(accounts.getAddress('user'))).toContainText('controls name')
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record')
   })
 
