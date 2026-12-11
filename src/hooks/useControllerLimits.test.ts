@@ -30,13 +30,13 @@ describe('useControllerLimits', () => {
       })),
     } as never)
     const { result } = renderHook(() => useControllerLimits())
-    expect(mockUseReadContracts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        contracts: expect.arrayContaining([
-          expect.objectContaining({ address: CONTROLLER, functionName: 'directRegistrationOpen' }),
-        ]),
-      }),
-    )
+    const { contracts } = mockUseReadContracts.mock.lastCall![0] as {
+      contracts: { address: string; functionName: string }[]
+    }
+    expect(contracts[5]).toMatchObject({
+      address: CONTROLLER,
+      functionName: 'directRegistrationOpen',
+    })
     expect(result.current.publicSalesOpen).toBe(open)
   })
 
